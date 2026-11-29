@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AustinTechNT • Partners</title>
+
+  <!-- Web Icon / Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+
+  <!-- Montserrat, JetBrains Mono & Phosphor Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      color: #ffffff;
+      background-color: #050507;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 20px 72px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Radial Top Spotlight */
+    .ambient-spotlight {
+      position: fixed;
+      top: -20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      max-width: 1100px;
+      height: 55vh;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle Dot Matrix Background */
+    .bg-dot-matrix {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating Pill Topbar */
+    .navbar {
+      width: 100%;
+      max-width: 1160px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 12px 24px;
+      margin-bottom: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 16px 40px rgba(0, 0, 0, 0.7);
+      position: sticky;
+      top: 20px;
+      z-index: 50;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 6px;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-pill-btn i {
+      font-size: 17px;
+      color: #ffffff !important;
+    }
+
+    .nav-pill-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-pill-btn:hover i {
+      color: #000000 !important;
+    }
+
+    /* Full-Bleed Editorial Container */
+    .page-wrapper {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Interactive Spotlight Surface */
+    .glass-surface {
+      position: relative;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 32px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 20px 55px rgba(0, 0, 0, 0.82);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .glass-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.08), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .glass-surface:hover::before {
+      opacity: 1;
+    }
+
+    .glass-surface:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Hero Layout */
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 780px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-pill i {
+      color: #000000 !important;
+      font-size: 14px;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .avatar-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-box i {
+      font-size: 34px;
+      color: #ffffff !important;
+    }
+
+    .name-block h1 {
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+
+    .handle-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .handle-text {
+      color: #94a3b8;
+    }
+
+    .meta-sep {
+      color: #475569;
+    }
+
+    .secondary-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .secondary-pill-link:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .secondary-pill-link i {
+      font-size: 13px;
+      color: inherit !important;
+    }
+
+    .creator-bio {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-white-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border: 1px solid #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-white-pill i {
+      color: #000000 !important;
+      font-size: 17px;
+    }
+
+    .btn-white-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-ghost-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost-pill i {
+      color: #ffffff !important;
+      font-size: 16px;
+    }
+
+    .btn-ghost-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Section Header & Filter Dock */
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      font-size: 22px;
+      color: #ffffff !important;
+    }
+
+    .mono-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+
+    .search-dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 8px 18px;
+      min-width: 240px;
+    }
+
+    .search-dock i {
+      font-size: 17px;
+      color: #ffffff !important;
+    }
+
+    .search-dock input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    /* Theater Frame */
+    .video-frame-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .video-frame-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .now-playing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .now-playing-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .now-playing-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    /* Videos Grid */
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .video-tile {
+      position: relative;
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .video-tile:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    .video-tile.active-video {
+      border-color: #ffffff;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0b0b0f;
+      overflow: hidden;
+    }
+
+    .thumb-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .video-tile:hover .thumb-box img {
+      transform: scale(1.04);
+    }
+
+    .play-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(5, 5, 7, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .play-pill i {
+      color: #ffffff !important;
+    }
+
+    .video-tile-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .video-tile-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-tile-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: #64748b;
+    }
+
+    /* IP-Restricted Blog Section */
+    .blog-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-input,
+    .blog-textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px 16px;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .blog-input:focus,
+    .blog-textarea:focus {
+      border-color: #ffffff;
+    }
+
+    .blog-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .blog-locked-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .blog-posts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .blog-entry {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .blog-entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .blog-entry-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .blog-entry-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .blog-entry-body {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+      position: relative;
+      z-index: 10;
+    }
+
+    .site-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: #ffffff;
+    }
+
+    /* Easter Egg Crash / 404 Modal */
+    .crash-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .crash-overlay.open {
+      display: flex;
+    }
+
+    .crash-dialog {
+      width: 100%;
+      max-width: 520px;
+      background: #0c0c10;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .crash-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .crash-header i {
+      font-size: 22px;
+      color: #ffffff !important;
+    }
+
+    .crash-code-box {
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .crash-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Mobile Bottom Pill Bar */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 96px;
+      }
+      .navbar {
+        padding: 10px 16px;
+        margin-bottom: 28px;
+      }
+      .glass-surface {
+        padding: 24px 20px;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 32px);
+        max-width: 400px;
+        height: 60px;
+        background: rgba(18, 18, 24, 0.86);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+      }
+      .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex: 1;
+        height: 100%;
+      }
+      .mobile-nav-item i {
+        font-size: 21px;
+        color: #94a3b8;
+      }
+      .mobile-nav-item.active {
+        color: #ffffff;
+      }
+      .mobile-nav-item.active i {
+        color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-spotlight"></div>
+  <div class="bg-dot-matrix"></div>
+
+  <!-- Floating Monochrome Pill Topbar -->
+  <nav class="navbar">
+    <div class="brand-section">
+      <a href="austintechnt.html" class="brand-title">AustinTechNT</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="friends.html" class="nav-pill-btn">
+        <i class="ph ph-arrow-left"></i>
+        <span>Partners</span>
+      </a>
+      <a href="index.html" class="nav-pill-btn">
+        <i class="ph ph-squares-four"></i>
+        <span>Hub</span>
+      </a>
+      <button type="button" class="nav-pill-btn" title="Close" onclick="triggerCloseEasterEgg()" style="padding:9px 12px;">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="page-wrapper">
+
+    <!-- Hero Spotlight Surface -->
+    <section class="glass-surface interactive-glow">
+      <div class="hero-content">
+        <span class="tag-pill">
+          <i class="ph-fill ph-youtube-logo"></i> YouTuber
+        </span>
+
+        <div class="profile-row">
+          <div class="avatar-box">
+            <i class="ph-fill ph-youtube-logo"></i>
+          </div>
+          <div class="name-block">
+            <h1>AustinTechNT</h1>
+            <div class="handle-meta-row">
+              <span class="handle-text">@AustinTechNT</span>
+              <span class="meta-sep">•</span>
+              <a href="https://www.youtube.com/channel/UC57tT6-HD5xGWjm9y2Y7OzA" target="_blank" rel="noopener" class="secondary-pill-link">
+                <span>Youtube</span>
+                <i class="ph-bold ph-arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="creator-bio">
+          Hello, my name is Austin! I make videos experimenting with Windows and sometimes review software. Consider subscribing if you enjoy my content! :)
+        </p>
+
+        <div class="cta-row">
+          <a href="https://www.youtube.com/channel/UC57tT6-HD5xGWjm9y2Y7OzA?sub_confirmation=1" target="_blank" rel="noopener" class="btn-white-pill">
+            <i class="ph-fill ph-youtube-logo"></i>
+            <span>Subscribe</span>
+          </a>
+          <a href="friends.html" class="btn-ghost-pill">
+            <i class="ph ph-users-three"></i>
+            <span>All Partners</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Section -->
+    <div class="section-header-row">
+      <h2 class="section-title"><i class="ph-fill ph-play-circle"></i> Video</h2>
+    </div>
+
+    <section class="glass-surface interactive-glow">
+      <div class="video-frame-wrapper">
+        <iframe
+          id="mainPlayerFrame"
+          src="https://www.youtube-nocookie.com/embed?listType=user_uploads&list=AustinTechNT"
+          title="AustinTechNT Video Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="now-playing-row">
+        <div class="now-playing-title" id="nowPlayingTitle">AustinTechNT Latest Uploads</div>
+        <div class="now-playing-meta" id="nowPlayingMeta">Channel: UC57tT6-HD5xGWjm9y2Y7OzA</div>
+      </div>
+    </section>
+
+    <!-- Recent Uploads -->
+    <div class="section-header-row">
+      <h2 class="section-title"><i class="ph-fill ph-video-camera"></i> Recent Uploads</h2>
+      <div class="search-dock">
+        <i class="ph ph-magnifying-glass"></i>
+        <input type="text" id="videoSearch" placeholder="Filter videos..." oninput="filterAustinVideos(this.value)">
+      </div>
+    </div>
+
+    <section class="videos-grid" id="videosGrid"></section>
+
+    <!-- IP-Restricted Blog Section -->
+    <div class="section-header-row">
+      <h2 class="section-title"><i class="ph-fill ph-article"></i> Blog</h2>
+      <span class="mono-badge" id="ipStatusBadge">CHECKING IP...</span>
+    </div>
+
+    <section class="glass-surface interactive-glow">
+      <form class="blog-composer" id="blogComposer" style="display:none;" onsubmit="submitBlogPost(event)">
+        <input type="text" id="blogTitleInput" class="blog-input" placeholder="Post title..." required>
+        <textarea id="blogBodyInput" class="blog-textarea" placeholder="Write a blog post..." required></textarea>
+        <div class="cta-row">
+          <button type="submit" class="btn-white-pill">
+            <i class="ph-bold ph-paper-plane-right"></i>
+            <span>Publish Post</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="blog-locked-note" id="blogLockedNote">
+        Posting is restricted to the configured IP address. Add your current public IP to <code>ALLOWED_IPS</code> in the script to enable typing here.
+      </div>
+
+      <div class="blog-posts-list" id="blogPostsList"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-bar">
+    <a href="index.html" class="mobile-nav-item">
+      <i class="ph ph-squares-four"></i>
+      Hub
+    </a>
+    <a href="friends.html" class="mobile-nav-item">
+      <i class="ph ph-users-three"></i>
+      Partners
+    </a>
+    <a href="austintechnt.html" class="mobile-nav-item active">
+      <i class="ph-fill ph-youtube-logo"></i>
+      AustinTechNT
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    AustinTechNT • <a href="friends.html">Partners</a> • <a href="https://github.com/nothingorno/nothingorno.github.io" target="_blank" rel="noopener">github.com/nothingorno/nothingorno.github.io</a>
+  </footer>
+
+  <!-- Easter Egg Modal: Illegal Instruction / 404 -->
+  <div class="crash-overlay" id="crashModal" role="dialog" aria-modal="true" aria-labelledby="crashHeading">
+    <div class="crash-dialog">
+      <div class="crash-header">
+        <i class="ph-fill ph-warning-octagon"></i>
+        <span id="crashHeading">EXCEPTION_ILLEGAL_INSTRUCTION (0xC000001D)</span>
+      </div>
+      <div class="crash-code-box" id="crashBody">
+        ERROR 404: CLOSE_HANDLER_NOT_FOUND<br>
+        Process: AustinTechNT.exe refused to terminate cleanly.<br>
+        Opcode: 0x0F 0x0B (UD2) • Status: Feed still active.
+      </div>
+      <div class="crash-actions">
+        <button type="button" class="btn-ghost-pill" onclick="closeCrashModal()">Ignore</button>
+        <button type="button" class="btn-white-pill" onclick="closeCrashModal()">Reboot UI</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CHANNEL_ID = 'UC57tT6-HD5xGWjm9y2Y7OzA';
+      const RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
+      const RSS_PROXY_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_URL)}`;
+      const BLOG_STORAGE_KEY = 'austintechnt_blog_posts_v1';
+      const BLOG_COOLDOWN_MSG = 'Blogs are disabled for the moment (cooldown_xml)';
+
+      let loadedVideos = [];
+      let closeClicks = 0;
+
+      function escapeHtml(value = '') {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function extractVideoId(item) {
+        if (item.guid && item.guid.includes(':')) {
+          return item.guid.split(':').pop();
+        }
+        if (item.link) {
+          const match = item.link.match(/[?&]v=([^&]+)/);
+          if (match) return match[1];
+        }
+        return '';
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return 'YouTube Upload';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      window.triggerCloseEasterEgg = function() {
+        closeClicks += 1;
+        const heading = document.getElementById('crashHeading');
+        const body = document.getElementById('crashBody');
+        const modal = document.getElementById('crashModal');
+
+        if (closeClicks % 2 === 1) {
+          if (heading) heading.textContent = 'SIGILL // ILLEGAL INSTRUCTION (0xC000001D)';
+          if (body) {
+            body.innerHTML =
+              'Fatal trap in <code>AustinTechNT!ExitHandler+0x404</code><br>' +
+              'Reason: Attempted to execute invalid instruction on close.<br>' +
+              'Click <strong>Reboot UI</strong> to dismiss.';
+          }
+        } else {
+          if (heading) heading.textContent = 'HTTP 404 // CLOSE_TARGET_NOT_FOUND';
+          if (body) {
+            body.innerHTML =
+              'Error 404: Exit endpoint <code>/close</code> not found.<br>' +
+              'AustinTechNT channel showcase remains loaded.';
+          }
+        }
+
+        if (modal) modal.classList.add('open');
+      };
+
+      window.closeCrashModal = function() {
+        const modal = document.getElementById('crashModal');
+        if (modal) modal.classList.remove('open');
+      };
+
+      window.playAustinVideo = function(videoId, title, dateLabel, tileEl) {
+        if (!videoId) return;
+        const iframe = document.getElementById('mainPlayerFrame');
+        const titleEl = document.getElementById('nowPlayingTitle');
+        const metaEl = document.getElementById('nowPlayingMeta');
+
+        if (iframe) {
+          iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+        }
+        if (titleEl) titleEl.textContent = title;
+        if (metaEl) metaEl.textContent = `Published ${dateLabel}`;
+
+        document.querySelectorAll('.video-tile').forEach(el => el.classList.remove('active-video'));
+        if (tileEl) tileEl.classList.add('active-video');
+
+        iframe?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+
+      function bindCardGlows() {
+        document.querySelectorAll('.interactive-glow').forEach(card => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+          });
+        });
+      }
+
+      function renderVideoCards(videos) {
+        const grid = document.getElementById('videosGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (!videos.length) {
+          grid.innerHTML = `
+            <a href="https://www.youtube.com/channel/${CHANNEL_ID}/videos" target="_blank" rel="noopener" class="video-tile" style="text-decoration:none;">
+              <div class="thumb-box" style="display:flex;align-items:center;justify-content:center;background:#0e0e14;">
+                <i class="ph-fill ph-youtube-logo" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:46px;color:#ffffff !important;"></i>
+                <span class="play-pill"><i class="ph-fill ph-arrow-up-right"></i> YouTube</span>
+              </div>
+              <div class="video-tile-body">
+                <div class="video-tile-title">Open AustinTechNT Videos on YouTube</div>
+                <div class="video-tile-date">@AustinTechNT</div>
+              </div>
+            </a>
+          `;
+          return;
+        }
+
+        videos.forEach((video, idx) => {
+          const tile = document.createElement('div');
+          tile.className = `video-tile${idx === 0 ? ' active-video' : ''}`;
+          tile.onclick = () => window.playAustinVideo(video.id, video.title, video.dateLabel, tile);
+
+          tile.innerHTML = `
+            <div class="thumb-box">
+              <img src="${escapeHtml(video.thumb)}" alt="${escapeHtml(video.title)}" loading="lazy">
+              <span class="play-pill"><i class="ph-fill ph-play"></i> Watch</span>
+            </div>
+            <div class="video-tile-body">
+              <div class="video-tile-title">${escapeHtml(video.title)}</div>
+              <div class="video-tile-date">${escapeHtml(video.dateLabel)}</div>
+            </div>
+          `;
+          grid.appendChild(tile);
+        });
+      }
+
+      window.filterAustinVideos = function(query = '') {
+        const q = query.trim().toLowerCase();
+        if (!q) {
+          renderVideoCards(loadedVideos);
+          return;
+        }
+        renderVideoCards(loadedVideos.filter(v => v.title.toLowerCase().includes(q)));
+      };
+
+      function getSavedBlogPosts() {
+        try {
+          const raw = localStorage.getItem(BLOG_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function renderBlogPosts() {
+        const listEl = document.getElementById('blogPostsList');
+        if (!listEl) return;
+        const posts = getSavedBlogPosts();
+
+        if (!posts.length) {
+          listEl.innerHTML = `
+            <div class="blog-entry">
+              <div class="blog-entry-top">
+                <div class="blog-entry-title">AustinTechNT Partner Log</div>
+                <div class="blog-entry-date">cooldown_xml</div>
+              </div>
+              <div class="blog-entry-body">${escapeHtml(BLOG_COOLDOWN_MSG)}</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = posts.map(post => `
+          <div class="blog-entry">
+            <div class="blog-entry-top">
+              <div class="blog-entry-title">${escapeHtml(post.title)}</div>
+              <div class="blog-entry-date">${escapeHtml(post.date)}</div>
+            </div>
+            <div class="blog-entry-body">${escapeHtml(post.body)}</div>
+          </div>
+        `).join('');
+      }
+
+      window.submitBlogPost = function(event) {
+        event.preventDefault();
+        const lockedNote = document.getElementById('blogLockedNote');
+        if (lockedNote) {
+          lockedNote.style.display = 'block';
+          lockedNote.textContent = BLOG_COOLDOWN_MSG;
+        }
+      };
+
+      function initBlogStatus() {
+        const badge = document.getElementById('ipStatusBadge');
+        const composer = document.getElementById('blogComposer');
+        const lockedNote = document.getElementById('blogLockedNote');
+
+        if (badge) badge.textContent = 'COOLDOWN_XML';
+        if (composer) composer.style.display = 'none';
+        if (lockedNote) {
+          lockedNote.style.display = 'block';
+          lockedNote.textContent = BLOG_COOLDOWN_MSG;
+        }
+
+        renderBlogPosts();
+      }
+
+      async function initFeed() {
+        try {
+          const res = await fetch(RSS_PROXY_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items.slice(0, 6) : [];
+
+          loadedVideos = items.map(item => {
+            const id = extractVideoId(item);
+            return {
+              id,
+              title: item.title || 'YouTube Video',
+              dateLabel: formatDate(item.pubDate),
+              thumb: id
+                ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`
+                : (item.thumbnail || '')
+            };
+          }).filter(v => v.id);
+
+          if (loadedVideos[0]) {
+            const iframe = document.getElementById('mainPlayerFrame');
+            const titleEl = document.getElementById('nowPlayingTitle');
+            const metaEl = document.getElementById('nowPlayingMeta');
+            if (iframe) iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(loadedVideos[0].id)}?rel=0`;
+            if (titleEl) titleEl.textContent = loadedVideos[0].title;
+            if (metaEl) metaEl.textContent = `Latest Upload • ${loadedVideos[0].dateLabel}`;
+          }
+
+          renderVideoCards(loadedVideos);
+        } catch (err) {
+          console.warn('Feed fallback:', err.message);
+          renderVideoCards([]);
+        }
+      }
+
+      bindCardGlows();
+      initBlogStatus();
+      initFeed();
+    })();
+  </script>
+</body>
+</html>
