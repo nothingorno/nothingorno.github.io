@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partners • Creator & Collaborator Roster</title>
+
+  <!-- Web Icon / Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+
+  <!-- Montserrat, JetBrains Mono & Phosphor Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      color: #ffffff;
+      background-color: #050507;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 20px 64px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Radial Top Spotlight */
+    .ambient-spotlight {
+      position: fixed;
+      top: -20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      max-width: 1100px;
+      height: 55vh;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle Dot Matrix Background */
+    .bg-dot-matrix {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating Pill Topbar */
+    .navbar {
+      width: 100%;
+      max-width: 1160px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 12px 24px;
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 16px 40px rgba(0, 0, 0, 0.7);
+      position: sticky;
+      top: 20px;
+      z-index: 50;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 6px;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-pill-btn i {
+      font-size: 17px;
+      color: #ffffff !important;
+    }
+
+    .nav-pill-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-pill-btn:hover i {
+      color: #000000 !important;
+    }
+
+    /* Full-Width Editorial Container */
+    .page-wrapper {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Centerpiece Header */
+    .partners-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0 4px;
+    }
+
+    .partners-hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.55) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .partners-hero p {
+      max-width: 600px;
+      font-size: 1.02rem;
+      color: #94a3b8;
+      line-height: 1.65;
+      font-weight: 500;
+    }
+
+    /* Floating Filter & Search Dock */
+    .filter-dock {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      padding: 8px 10px 8px 20px;
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-field i {
+      font-size: 18px;
+      color: #ffffff !important;
+    }
+
+    .search-field input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 8px 18px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .chip-btn.active {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Handle + Secondary Link Row */
+    .handle-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .handle-text {
+      color: #94a3b8;
+    }
+
+    .meta-sep {
+      color: #475569;
+    }
+
+    .secondary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .secondary-link:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .secondary-link i {
+      font-size: 13px;
+      color: inherit !important;
+    }
+
+    /* Featured Spotlight Card */
+    .spotlight-card {
+      position: relative;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: inherit;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.09), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 
+        inset 0 1px 1px rgba(255, 255, 255, 0.35),
+        0 30px 70px rgba(0, 0, 0, 0.95);
+    }
+
+    .spotlight-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .featured-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .featured-pill i {
+      color: #000000 !important;
+      font-size: 14px;
+    }
+
+    .tier-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .spotlight-profile {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .spotlight-avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .spotlight-avatar i {
+      font-size: 34px;
+      color: #ffffff !important;
+    }
+
+    .spotlight-name-block h2 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spotlight-name-block h2 i {
+      font-size: 22px;
+      color: #ffffff !important;
+    }
+
+    .spotlight-bio {
+      max-width: 760px;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .spotlight-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .primary-white-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .primary-white-btn i {
+      color: #000000 !important;
+      font-size: 18px;
+    }
+
+    .primary-white-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Bento Grid for Additional Partners & Friends */
+    .partners-bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .partner-tile {
+      position: relative;
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 26px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      color: inherit;
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .partner-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(450px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.08), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .partner-tile:hover::before {
+      opacity: 1;
+    }
+
+    .partner-tile:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-4px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .tile-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-avatar i {
+      font-size: 26px;
+      color: #ffffff !important;
+    }
+
+    .tile-category {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+
+    .tile-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tile-title i {
+      font-size: 17px;
+      color: #ffffff !important;
+    }
+
+    .tile-desc {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    .tile-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+    }
+
+    .tile-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .tile-action-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .circle-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .circle-arrow i {
+      font-size: 16px;
+      color: #ffffff !important;
+    }
+
+    .tile-link-btn:hover .circle-arrow {
+      background: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .tile-link-btn:hover .circle-arrow i {
+      color: #000000 !important;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .site-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: #ffffff;
+    }
+
+    /* Mobile Bottom Pill Bar */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 96px;
+      }
+      .navbar {
+        padding: 10px 16px;
+        margin-bottom: 28px;
+      }
+      .spotlight-card {
+        padding: 26px 22px;
+      }
+      .filter-dock {
+        border-radius: 24px;
+        padding: 14px;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 32px);
+        max-width: 400px;
+        height: 60px;
+        background: rgba(20, 20, 26, 0.82);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+      }
+      .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex: 1;
+        height: 100%;
+      }
+      .mobile-nav-item i {
+        font-size: 21px;
+        color: #94a3b8;
+      }
+      .mobile-nav-item.active {
+        color: #ffffff;
+      }
+      .mobile-nav-item.active i {
+        color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-spotlight"></div>
+  <div class="bg-dot-matrix"></div>
+
+  <!-- Clean Floating Topbar -->
+  <nav class="navbar">
+    <div class="brand-section">
+      <a href="friends.html" class="brand-title">Partners</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="https://github.com/nothingorno/nothingorno.github.io" target="_blank" rel="noopener" class="nav-pill-btn">
+        <i class="ph ph-git-branch"></i>
+        <span>Repo</span>
+      </a>
+      <a href="index.html" class="nav-pill-btn">
+        <i class="ph ph-arrow-left"></i>
+        <span>Hub</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Full-Bleed Editorial Content -->
+  <main class="page-wrapper">
+
+    <!-- Centerpiece Header -->
+    <header class="partners-hero">
+      <h1>Partners</h1>
+      <p>Creators, channels, and collaborators dynamically loaded from <code style="color:#ffffff;">partners.txt</code>.</p>
+    </header>
+
+    <!-- Search & Category Filter Dock -->
+    <div class="filter-dock">
+      <div class="search-field">
+        <i class="ph ph-magnifying-glass"></i>
+        <input type="text" id="partnerSearch" placeholder="Search partners, handles, or tags..." onkeyup="filterDirectory()">
+      </div>
+
+      <div class="filter-group" id="filterChips">
+        <button type="button" class="chip-btn active" onclick="setCategory('all', this)">All</button>
+      </div>
+    </div>
+
+    <!-- Spotlight Feature Container -->
+    <div id="spotlightContainer"></div>
+
+    <!-- Secondary Partner Grid Container -->
+    <section class="partners-bento" id="partnersGrid"></section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-bar">
+    <a href="index.html" class="mobile-nav-item">
+      <i class="ph ph-squares-four"></i>
+      Hub
+    </a>
+    <a href="friends.html" class="mobile-nav-item active">
+      <i class="ph-fill ph-users-three"></i>
+      Partners
+    </a>
+    <a href="youtuber.html" class="mobile-nav-item">
+      <i class="ph ph-youtube-logo"></i>
+      Creator
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    Partners • <a href="https://github.com/nothingorno/nothingorno.github.io" target="_blank" rel="noopener">github.com/nothingorno/nothingorno.github.io</a>
+  </footer>
+
+  <<script>
+    (() => {
+      const REPO_URL = 'https://github.com/nothingorno/nothingorno.github.io';
+      const RAW_PARTNERS_URL = 'https://raw.githubusercontent.com/nothingorno/nothingorno.github.io/main/partners.txt';
+      const FALLBACK_PARTNERS = [
+        {
+          name: 'AustinTechNT',
+          handle: '@AustinTechNT',
+          icon: 'ph-youtube-logo',
+          button_link: 'austintechnt.html',
+          secondary_link: {
+            label: 'Youtube',
+            url: 'https://www.youtube.com/channel/UC57tT6-HD5xGWjm9y2Y7OzA'
+          },
+          tag: 'YouTuber',
+          bio: 'Hello, my name is Austin! I make videos experimenting with Windows and sometimes review software. Consider subscribing if you enjoy my content! :)',
+          featured: true
+        },
+        {
+          name: 'NothingOrNo',
+          handle: '@nothingorno',
+          icon: 'ph-seal-check',
+          button_link: REPO_URL,
+          secondary_link: {
+            label: 'github.com/nothingorno/nothingorno.github.io',
+            url: REPO_URL
+          },
+          tag: 'Repository',
+          bio: 'Official source repository powering the NothingOrNo web showcase, partner roster, and hosted creator pages.',
+          featured: false
+        }
+      ];
+
+      let activeCategory = 'all';
+
+      function normalizeIconClass(icon) {
+        if (!icon) return 'ph-user-circle';
+        const trimmed = icon.trim();
+        if (trimmed.startsWith('ph-') || trimmed.startsWith('ph-fill ')) {
+          return trimmed.includes('ph ') ? trimmed : `ph-fill ${trimmed}`;
+        }
+        return `ph-fill ph-${trimmed}`;
+      }
+
+      function escapeHtml(value = '') {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderSecondaryLink(secondaryLink) {
+        if (!secondaryLink) return '';
+        const url = typeof secondaryLink === 'string' ? secondaryLink : (secondaryLink.url || REPO_URL);
+        const label = typeof secondaryLink === 'string' ? secondaryLink : (secondaryLink.label || secondaryLink.url || 'Link');
+        return `
+          <span class="meta-sep">•</span>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="secondary-link">
+            <span>${escapeHtml(label)}</span>
+            <i class="ph-bold ph-arrow-up-right"></i>
+          </a>
+        `;
+      }
+
+      function renderFilterChips(partners) {
+        const container = document.getElementById('filterChips');
+        if (!container) return;
+        const tags = [...new Set(partners.map(p => p.tag).filter(Boolean))];
+
+        container.innerHTML = `<button type="button" class="chip-btn active" onclick="setCategory('all', this)">All</button>`;
+        tags.forEach(tag => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = tag;
+          btn.onclick = () => window.setCategory(tag.toLowerCase(), btn);
+          container.appendChild(btn);
+        });
+      }
+
+      function renderPartners(partners) {
+        const spotlightContainer = document.getElementById('spotlightContainer');
+        const gridContainer = document.getElementById('partnersGrid');
+        if (!spotlightContainer || !gridContainer) return;
+
+        spotlightContainer.innerHTML = '';
+        gridContainer.innerHTML = '';
+
+        if (!Array.isArray(partners) || partners.length === 0) {
+          partners = FALLBACK_PARTNERS;
+        }
+
+        renderFilterChips(partners);
+
+        const featuredPartner = partners.find(p => p.featured) || partners[0];
+        const otherPartners = partners.filter(p => p !== featuredPartner);
+
+        if (featuredPartner) {
+          const iconClass = normalizeIconClass(featuredPartner.icon);
+          const buttonLink = featuredPartner.button_link || REPO_URL;
+          const tag = featuredPartner.tag || 'Partner';
+          const keywords = `${featuredPartner.name || ''} ${featuredPartner.handle || ''} ${tag}`.toLowerCase();
+
+          spotlightContainer.innerHTML = `
+            <div class="spotlight-card interactive-glow" data-category="${escapeHtml(tag.toLowerCase())}" data-keywords="${escapeHtml(keywords)}">
+              <div class="spotlight-tag-row">
+                <span class="featured-pill">
+                  <i class="ph-fill ph-star"></i> Featured
+                </span>
+                <span class="tier-tag">${escapeHtml(tag)}</span>
+              </div>
+
+              <div class="spotlight-profile">
+                <div class="spotlight-avatar">
+                  <i class="${escapeHtml(iconClass)}"></i>
+                </div>
+                <div class="spotlight-name-block">
+                  <h2>${escapeHtml(featuredPartner.name || 'Partner')} <i class="ph-fill ph-seal-check"></i></h2>
+                  <div class="handle-meta-row">
+                    <span class="handle-text">${escapeHtml(featuredPartner.handle || '@partner')}</span>
+                    ${renderSecondaryLink(featuredPartner.secondary_link)}
+                  </div>
+                </div>
+              </div>
+
+              <p class="spotlight-bio">
+                ${escapeHtml(featuredPartner.bio || 'Official partner page in the NothingOrNo roster.')}
+              </p>
+
+              <div class="spotlight-cta-row">
+                <a href="${escapeHtml(buttonLink)}" class="primary-white-btn">
+                  <span>Open ${escapeHtml(featuredPartner.name || 'Page')}</span>
+                  <i class="ph-bold ph-arrow-up-right"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        }
+
+        otherPartners.forEach(partner => {
+          const iconClass = normalizeIconClass(partner.icon);
+          const buttonLink = partner.button_link || REPO_URL;
+          const tag = partner.tag || 'Partner';
+          const keywords = `${partner.name || ''} ${partner.handle || ''} ${tag}`.toLowerCase();
+
+          const tile = document.createElement('div');
+          tile.className = 'partner-tile interactive-glow';
+          tile.setAttribute('data-category', tag.toLowerCase());
+          tile.setAttribute('data-keywords', keywords);
+
+          tile.innerHTML = `
+            <div>
+              <div class="tile-top">
+                <div class="tile-avatar">
+                  <i class="${escapeHtml(iconClass)}"></i>
+                </div>
+                <span class="tile-category">${escapeHtml(tag)}</span>
+              </div>
+
+              <div class="tile-title">
+                ${escapeHtml(partner.name || 'Partner')} <i class="ph-fill ph-seal-check"></i>
+              </div>
+
+              <div class="handle-meta-row">
+                <span class="handle-text">${escapeHtml(partner.handle || '@partner')}</span>
+                ${renderSecondaryLink(partner.secondary_link)}
+              </div>
+
+              <p class="tile-desc">
+                ${escapeHtml(partner.bio || 'Collaborator entry inside partners.txt.')}
+              </p>
+            </div>
+
+            <div class="tile-footer">
+              <a href="${escapeHtml(buttonLink)}" class="tile-link-btn">
+                <span class="tile-action-text">Open Link</span>
+                <div class="circle-arrow"><i class="ph-bold ph-arrow-right"></i></div>
+              </a>
+            </div>
+          `;
+
+          gridContainer.appendChild(tile);
+        });
+
+        bindCardGlows();
+      }
+
+      window.setCategory = function(category, btn) {
+        activeCategory = category;
+        document.querySelectorAll('.chip-btn').forEach(el => el.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        window.filterDirectory();
+      };
+
+      window.filterDirectory = function() {
+        const searchEl = document.getElementById('partnerSearch');
+        const q = searchEl ? searchEl.value.toLowerCase() : '';
+        const items = document.querySelectorAll('[data-category]');
+
+        items.forEach(item => {
+          const cat = item.getAttribute('data-category');
+          const keys = item.getAttribute('data-keywords') || '';
+          const matchesCat = activeCategory === 'all' || cat === activeCategory;
+          const matchesQuery = keys.includes(q);
+
+          item.style.display = (matchesCat && matchesQuery) ? 'flex' : 'none';
+        });
+      };
+
+      function bindCardGlows() {
+        document.querySelectorAll('.interactive-glow').forEach(card => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+          });
+        });
+      }
+
+      async function fetchPartnerJson(url) {
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const rawText = await response.text();
+        return JSON.parse(rawText);
+      }
+
+      async function loadPartnersFromTxt() {
+        try {
+          const localPartners = await fetchPartnerJson('partners.txt');
+          renderPartners(localPartners);
+        } catch (localErr) {
+          try {
+            const remotePartners = await fetchPartnerJson(RAW_PARTNERS_URL);
+            renderPartners(remotePartners);
+          } catch (remoteErr) {
+            console.warn('Using embedded partner roster:', remoteErr.message);
+            renderPartners(FALLBACK_PARTNERS);
+          }
+        }
+      }
+
+      loadPartnersFromTxt();
+    })();
+  </script>
+</body>
+</html>
