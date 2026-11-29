@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NothingOrNo Labs</title>
+  <title>NothingOrNo • Hub</title>
 
   <!-- Web Icon / Favicon -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 
-  <!-- Montserrat, JetBrains Mono & Material Symbols -->
+  <!-- Montserrat, JetBrains Mono, Material Symbols & Phosphor Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <style>
     * {
@@ -30,7 +31,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px;
+      padding: 24px 16px 76px;
       overflow-x: hidden;
       position: relative;
     }
@@ -38,11 +39,12 @@
     /* GLOBAL INITIAL LOADING SCREEN */
     #loadingOverlay {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100vw;
       height: 100vh;
-      background: #070709;
+      background: rgba(7, 7, 9, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -55,7 +57,7 @@
     .spinner {
       width: 42px;
       height: 42px;
-      border: 4px solid rgba(255, 255, 255, 0.1);
+      border: 4px solid rgba(255, 255, 255, 0.12);
       border-left-color: #ffffff;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
@@ -68,12 +70,9 @@
     /* Subtle Technical Grid Background Overlay */
     .bg-grid-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
       background-size: 40px 40px;
-      background-image: 
+      background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       z-index: 0;
@@ -83,10 +82,7 @@
     /* Floating Background Rounded Tiles */
     .bg-cubes-container {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
       overflow: hidden;
       z-index: 0;
       pointer-events: none;
@@ -96,17 +92,19 @@
       position: absolute;
       width: 80px;
       height: 80px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(7, 7, 9, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
       display: flex;
       justify-content: center;
       align-items: center;
       font-weight: 800;
       font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.32);
       animation: floatCube 12s infinite ease-in-out;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.75);
       user-select: none;
     }
 
@@ -128,23 +126,25 @@
       50% { transform: translateY(-20px) scale(1.04); }
     }
 
-    /* Standard Topbar */
+    /* Glass Topbar */
     .navbar {
       width: 100%;
       max-width: calc(100vw - 32px);
-      background: rgba(20, 20, 26, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
       padding: 14px 28px;
       margin-bottom: 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 16px 44px rgba(0, 0, 0, 0.7);
       position: relative;
       z-index: 10;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand-section {
@@ -161,18 +161,35 @@
       letter-spacing: -0.5px;
     }
 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .btn-topbar-icon {
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f1f5f9;
-      display: flex;
+      text-decoration: none;
+      display: inline-flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-topbar-icon i {
+      font-size: 20px;
+      color: #f1f5f9;
+      transition: color 0.2s ease;
     }
 
     .btn-topbar-icon:hover {
@@ -183,19 +200,17 @@
       box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
     }
 
+    .btn-topbar-icon:hover i {
+      color: #000000;
+    }
+
     .material-symbols-outlined.fill-icon {
       font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;
     }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
     /* MAIN LAYOUT */
     .main-layout {
-      display: flex; 
+      display: flex;
       width: 100%;
       max-width: calc(100vw - 32px);
       gap: 32px;
@@ -207,15 +222,16 @@
     .sidebar {
       width: 300px;
       flex-shrink: 0;
-      background: rgba(18, 18, 24, 0.85);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 24px;
       padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 16px 50px rgba(0, 0, 0, 0.68);
       position: sticky;
       top: 24px;
     }
@@ -225,16 +241,22 @@
       display: flex;
       flex-direction: column;
       gap: 24px;
+      min-width: 0;
     }
 
     .layout-switcher-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(18, 18, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 20px;
       padding: 14px 24px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
     }
 
     .layout-switcher-btns {
@@ -243,8 +265,8 @@
     }
 
     .btn-view {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #94a3b8;
       padding: 8px 16px;
       border-radius: 12px;
@@ -274,21 +296,24 @@
       align-items: center;
       gap: 8px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .sidebar-link {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: rgba(26, 26, 34, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 12px 16px;
       border-radius: 14px;
       color: #e2e8f0;
       font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transition: all 0.2s ease;
     }
 
@@ -315,7 +340,7 @@
     .cards-container.view-rectangle .split-card-top {
       width: 220px;
       border-bottom: none;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
     }
     .cards-container.view-rectangle .split-card-bottom {
       flex: 1;
@@ -323,7 +348,7 @@
     }
 
     .cards-container.view-grid {
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
     }
     .cards-container.view-grid .split-card {
       flex-direction: column;
@@ -331,28 +356,30 @@
     .cards-container.view-grid .split-card-top {
       width: 100%;
       border-right: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .split-card {
-      background: rgba(18, 18, 24, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 24px;
       overflow: hidden;
       display: flex;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 16px 44px rgba(0, 0, 0, 0.68);
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
     }
 
     .split-card:hover {
-      border-color: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.32);
       transform: translateY(-4px);
-      box-shadow: 0 16px 50px rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 20px 52px rgba(0, 0, 0, 0.85);
     }
 
     .split-card-top {
-      background-color: #000000;
+      background: rgba(5, 5, 8, 0.55);
       padding: 32px 24px;
       display: flex;
       justify-content: center;
@@ -369,7 +396,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      background: rgba(18, 18, 24, 0.95);
+      background: rgba(14, 14, 20, 0.55);
     }
 
     .split-card-title {
@@ -379,6 +406,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .split-card-desc {
@@ -421,12 +449,13 @@
     }
 
     .surface-card {
-      background: rgba(18, 18, 24, 0.85);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 28px;
       padding: 40px;
-      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 20px 55px rgba(0, 0, 0, 0.75);
     }
 
     .hero-title {
@@ -451,13 +480,12 @@
     /* MODAL BASE */
     .modal-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 100;
       display: none;
       justify-content: center;
@@ -466,15 +494,17 @@
     }
 
     .modal-window {
-      background: #0d0d12;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 15, 22, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 28px;
       width: 100%;
       max-width: 920px;
       height: 88vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 24px 70px rgba(0, 0, 0, 0.95);
       overflow: hidden;
       animation: modalSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -486,7 +516,7 @@
 
     .modal-header {
       padding: 20px 28px;
-      background: #14141c;
+      background: rgba(255, 255, 255, 0.03);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
       justify-content: space-between;
@@ -522,7 +552,6 @@
       color: #000000;
     }
 
-    /* MASTER-DETAIL ANNOUNCEMENTS MODAL UI */
     .announcements-modal-window {
       max-width: 1080px;
       height: 85vh;
@@ -536,7 +565,7 @@
 
     .announcements-sidebar {
       width: 320px;
-      background: #09090d;
+      background: rgba(9, 9, 13, 0.72);
       border-right: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
@@ -608,7 +637,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      background: #0d0d12;
+      background: rgba(13, 13, 18, 0.55);
     }
 
     .meta-pills-row {
@@ -636,12 +665,6 @@
       border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
-    .pill-unverified {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
     .pill-quickid {
       background: rgba(255, 255, 255, 0.06);
       color: #94a3b8;
@@ -654,6 +677,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding-bottom: 14px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .op-tab-btn {
@@ -685,7 +709,7 @@
 
     .form-input, .form-textarea {
       width: 100%;
-      background: #14141c;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 14px;
       padding: 12px 16px;
@@ -736,7 +760,7 @@
     }
 
     .op-card-section {
-      background: #12121a;
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
       padding: 24px;
@@ -795,7 +819,15 @@
       box-shadow: 0 0 16px rgba(88, 101, 242, 0.4);
     }
 
+    /* Mobile Bottom Pill Navbar */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
     @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 96px;
+      }
       .main-layout {
         flex-direction: column;
       }
@@ -809,6 +841,48 @@
       .announcements-sidebar {
         width: 100%;
         height: 200px;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 32px);
+        max-width: 400px;
+        height: 60px;
+        background: rgba(20, 20, 28, 0.82);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 12px 40px rgba(0, 0, 0, 0.9);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+      }
+      .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex: 1;
+        height: 100%;
+      }
+      .mobile-nav-item i {
+        font-size: 20px;
+        color: #94a3b8;
+      }
+      .mobile-nav-item.active {
+        color: #ffffff;
+      }
+      .mobile-nav-item.active i {
+        color: #ffffff;
       }
     }
   </style>
@@ -847,37 +921,49 @@
     </div>
 
     <div class="nav-links">
-      <button class="btn-topbar-icon" onclick="openModal('announcementsModal')" title="Announcements">
-        <span class="material-symbols-outlined fill-icon">campaign</span>
+      <a href="friends.html" class="btn-topbar-icon" title="Partners" aria-label="Partners">
+        <i class="ph ph-users-three"></i>
+      </a>
+      <button type="button" class="btn-topbar-icon" onclick="openModal('announcementsModal')" title="Announcements" aria-label="Announcements">
+        <i class="ph-fill ph-megaphone"></i>
       </button>
-
-      <button class="btn-topbar-icon" id="opStatusBtn" onclick="openOpModal()" title="OP Command Hub">
-        <span class="material-symbols-outlined fill-icon">vpn_key</span>
+      <button type="button" class="btn-topbar-icon" id="opStatusBtn" onclick="openOpModal()" title="OP Command Hub" aria-label="OP Command Hub">
+        <i class="ph-fill ph-key"></i>
       </button>
     </div>
   </nav>
 
   <!-- MAIN LAYOUT -->
   <main class="main-layout">
-    
+
     <!-- Left Sidebar / Explorer -->
     <aside class="sidebar">
       <div class="sidebar-title">
-        <span class="material-symbols-outlined" style="font-size: 20px;">folder_open</span>
+        <i class="ph-fill ph-folder-open" style="font-size: 20px;"></i>
         All Projects
       </div>
-      <div id="sidebarProductsList" style="display:flex; flex-direction:column; gap:12px;">
+      <div id="sidebarProductsList" style="display:flex; flex-direction:column; gap:10px;">
         <!-- Dynamically populated -->
       </div>
 
+      <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">PARTNERS &amp; CREATORS</div>
+        <a href="friends.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
+          <i class="ph ph-users-three" style="font-size: 16px;"></i> Partners Directory
+        </a>
+        <a href="austintechnt.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
+          <i class="ph ph-youtube-logo" style="font-size: 16px;"></i> AustinTechNT
+        </a>
+      </div>
+
       <!-- Explorer Legal / Policy Section -->
-      <div style="margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
-        <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">LEGAL & POLICIES</div>
+      <div style="margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">LEGAL &amp; POLICIES</div>
         <a href="privacy.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <span class="material-symbols-outlined" style="font-size: 16px;">gpp_maybe</span> Privacy Policy
+          <i class="ph ph-shield-check" style="font-size: 16px;"></i> Privacy Policy
         </a>
         <a href="tos.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <span class="material-symbols-outlined" style="font-size: 16px;">description</span> Terms of Service
+          <i class="ph ph-file-text" style="font-size: 16px;"></i> Terms of Service
         </a>
       </div>
     </aside>
@@ -885,21 +971,21 @@
     <!-- Center Content -->
     <div class="center-content">
       <section class="surface-card">
-        <h1 class="hero-title">NothingOrNo Labs</h1>
-        <p class="hero-desc">Explore our native utilities, simulation frameworks, and 3D modeling pipelines engineered by the NothingOrNo crew.</p>
+        <h1 class="hero-title">NothingOrNo Hub</h1>
+        <p class="hero-desc">Explore our native utilities, simulation frameworks, 3D modeling pipelines, and partner showcase pages.</p>
       </section>
 
       <div class="layout-switcher-bar">
         <div style="font-weight: 700; font-size: 0.92rem; color: #ffffff; display: flex; align-items: center; gap: 8px;">
-          <span class="material-symbols-outlined" style="font-size: 18px;">dashboard</span>
+          <i class="ph-fill ph-squares-four" style="font-size: 18px;"></i>
           Workspace View Mode
         </div>
         <div class="layout-switcher-btns">
-          <button class="btn-view active" id="btnViewGrid" onclick="setWorkspaceView('grid')">
-            <span class="material-symbols-outlined" style="font-size: 16px;">grid_view</span> Grid
+          <button type="button" class="btn-view active" id="btnViewGrid" onclick="setWorkspaceView('grid')">
+            <i class="ph ph-squares-four" style="font-size: 16px;"></i> Grid
           </button>
-          <button class="btn-view" id="btnViewRectangle" onclick="setWorkspaceView('rectangle')">
-            <span class="material-symbols-outlined" style="font-size: 16px;">view_agenda</span> Rectangle
+          <button type="button" class="btn-view" id="btnViewRectangle" onclick="setWorkspaceView('rectangle')">
+            <i class="ph ph-rows" style="font-size: 16px;"></i> Rectangle
           </button>
         </div>
       </div>
@@ -910,17 +996,16 @@
     </div>
   </main>
 
-
   <!-- ANNOUNCEMENTS MASTER-DETAIL MODAL -->
   <div class="modal-overlay" id="announcementsModal" onclick="closeModalOnOverlay(event, 'announcementsModal')">
     <div class="modal-window announcements-modal-window">
       <div class="modal-header">
         <div class="modal-title">
-          <span class="material-symbols-outlined fill-icon">campaign</span>
+          <i class="ph-fill ph-megaphone"></i>
           Announcements Hub
         </div>
-        <button class="btn-close-modal" onclick="closeModal('announcementsModal')">
-          <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
+        <button type="button" class="btn-close-modal" onclick="closeModal('announcementsModal')">
+          <i class="ph-bold ph-x" style="font-size: 16px;"></i>
         </button>
       </div>
 
@@ -929,8 +1014,8 @@
           <div class="announcements-sidebar-top">
             <div class="sidebar-actions-row">
               <span style="font-size: 0.8rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px;">FEED</span>
-              <button class="btn-reload-icon" onclick="manualReloadAnnouncements()" title="Reload Announcements List">
-                <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
+              <button type="button" class="btn-reload-icon" onclick="manualReloadAnnouncements()" title="Reload Announcements List">
+                <i class="ph-bold ph-arrow-clockwise" style="font-size: 15px;"></i>
               </button>
             </div>
             <input type="text" id="annSearchInput" class="form-input" style="padding: 8px 12px; font-size: 0.82rem;" placeholder="Search announcements..." oninput="filterAnnouncements()" />
@@ -948,17 +1033,16 @@
     </div>
   </div>
 
-
   <!-- OP Control Panel Modal -->
   <div class="modal-overlay" id="opModal" onclick="closeModalOnOverlay(event, 'opModal')">
     <div class="modal-window" id="opModalWindow">
       <div class="modal-header">
         <div class="modal-title" id="opModalHeaderTitle">
-          <span class="material-symbols-outlined fill-icon">admin_panel_settings</span>
+          <i class="ph-fill ph-shield-star"></i>
           OP Command Hub
         </div>
-        <button class="btn-close-modal" onclick="closeModal('opModal')">
-          <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
+        <button type="button" class="btn-close-modal" onclick="closeModal('opModal')">
+          <i class="ph-bold ph-x" style="font-size: 16px;"></i>
         </button>
       </div>
 
@@ -968,78 +1052,92 @@
     </div>
   </div>
 
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-bar">
+    <a href="index.html" class="mobile-nav-item active">
+      <i class="ph-fill ph-house"></i>
+      Hub
+    </a>
+    <a href="friends.html" class="mobile-nav-item">
+      <i class="ph ph-users-three"></i>
+      Partners
+    </a>
+    <a href="austintechnt.html" class="mobile-nav-item">
+      <i class="ph ph-youtube-logo"></i>
+      AustinTechNT
+    </a>
+  </nav>
+
   <footer class="site-footer">
-    <div>NothingOrNo Studio • Independent Asset Showcase</div>
-    <a href="https://discord.gg/FNsQymaUWv" target="_blank" class="btn-discord">
-      <span class="material-symbols-outlined" style="font-size: 16px;">chat</span> Join Discord Community
+    <div>NothingOrNo • Independent Asset Showcase</div>
+    <a href="https://discord.gg/FNsQymaUWv" target="_blank" rel="noopener" class="btn-discord">
+      <i class="ph-fill ph-chat-circle-dots" style="font-size: 16px;"></i> Join Discord Community
     </a>
   </footer>
 
   <script>
-    const RENDER_BRIDGE_URL = "https://nothingorno-bridge.onrender.com";
+    (() => {
+      const RENDER_BRIDGE_URL = "https://nothingorno-bridge.onrender.com";
 
-    const TIDB_API = {
-      auth: `${RENDER_BRIDGE_URL}/api/op_accounts`,
-      announcements: `${RENDER_BRIDGE_URL}/api/announcements`,
-      products: `${RENDER_BRIDGE_URL}/api/custom_products`,
-      ipBans: `${RENDER_BRIDGE_URL}/api/ip_bans`
-    };
+      const TIDB_API = {
+        auth: `${RENDER_BRIDGE_URL}/api/op_accounts`,
+        announcements: `${RENDER_BRIDGE_URL}/api/announcements`,
+        products: `${RENDER_BRIDGE_URL}/api/custom_products`,
+        ipBans: `${RENDER_BRIDGE_URL}/api/ip_bans`
+      };
 
-    let cachedAnnouncements = [];
-    let selectedAnnouncementId = null;
+      let cachedAnnouncements = [];
+      let selectedAnnouncementId = null;
 
-    let fallbackAnnouncements = [
-      { 
-        id: 1, 
-        title: "NothingOrNo is going to be a crew", 
-        description: "Expanding into a full development crew means faster, smoother, and much easier feature updates across all our frameworks.", 
-        icon_name: "group", 
-        author: "NothingOrNo", 
-        quick_id: "OP-849201", 
-        action_link: "https://github.com" 
-      },
-      { 
-        id: 2, 
-        title: "MatriX Pipeline Released", 
-        description: "MatriX filters unhandled NaN values, control characters, and malformed client packets.", 
-        icon_name: "data_object", 
-        author: "Deniz_8bruhxd", 
-        quick_id: "OP-394012", 
-        action_link: "" 
+      const fallbackAnnouncements = [
+        {
+          id: 1,
+          title: "NothingOrNo Partners Hub",
+          description: "Browse featured and listed partners in friends.html or visit the AustinTechNT creator page.",
+          icon_name: "users-three",
+          author: "NothingOrNo",
+          quick_id: "OP-849201",
+          action_link: "friends.html"
+        },
+        {
+          id: 2,
+          title: "MatriX Pipeline Released",
+          description: "MatriX filters unhandled NaN values, control characters, and malformed client packets.",
+          icon_name: "code",
+          author: "Deniz_8bruhxd",
+          quick_id: "OP-394012",
+          action_link: "matrix.html"
+        }
+      ];
+
+      const fallbackProducts = [
+        { id: 0, title: "ZeroModel Studio", description: "3D low-poly box studio with procedural textures, gizmos, and community marketplace integration.", icon_name: "cube", link_url: "zeromodel.html", is_beta: true },
+        { id: 1, title: "NothingOrNo Launcher", description: "Official native desktop launcher portal (NothingOrNoLabs.exe) for quick tool deployment.", icon_name: "rocket-launch", link_url: "launcher.html" },
+        { id: 2, title: "NanoManager", description: "Lightweight C++ task management utilities featuring embedded UI components.", icon_name: "terminal", link_url: "nanomanager.html" },
+        { id: 3, title: "SubstrateFX Engine", description: "Advanced physics simulation engine handling structural stress, hydrodynamics, and thermal conduction.", icon_name: "sliders-horizontal", link_url: "substratefx.html" },
+        { id: 4, title: "MatriX Pipeline", description: "Data and value management system that securely cycles, washes, sanitizes, and distributes clean runtime values.", icon_name: "code", link_url: "matrix.html" }
+      ];
+
+      let opAuthTab = 'login';
+      let currentViewMode = localStorage.getItem('workspaceViewMode') || 'grid';
+
+      function generateQuickId() {
+        return 'OP-' + Math.floor(100000 + Math.random() * 900000);
       }
-    ];
 
-    let fallbackProducts = [
-      { id: 0, title: "ZeroModel Studio", description: "3D low-poly box studio with procedural textures, gizmos, and TiDB community marketplace integration.", icon_name: "view_in_ar", link_url: "zeromodel.html", is_beta: true },
-      { id: 1, title: "NothingOrNo Launcher", description: "Official native desktop launcher portal (NothingOrNoLabs.exe) for quick tool deployment.", icon_name: "rocket_launch", link_url: "launcher.html" },
-      { id: 2, title: "NanoManager", description: "Lightweight C++ task management utilities featuring embedded NothingUI components.", icon_name: "terminal", link_url: "nanomanager.html" },
-      { id: 3, title: "SubstrateFX Engine", description: "Advanced physics simulation engine handling structural stress, hydrodynamics, and thermal conduction.", icon_name: "tune", link_url: "substratefx.html" },
-      { id: 4, title: "MatriX Pipeline", description: "Data and value management system that securely cycles, washes, sanitizes, and distributes clean runtime values.", icon_name: "data_object", link_url: "matrix.html" }
-    ];
-
-    let fallbackIpBans = [];
-    let currentOpTab = 'announcements';
-    let opAuthTab = 'login';
-    let currentViewMode = localStorage.getItem('workspaceViewMode') || 'grid';
-    
-    function generateQuickId() {
-      return 'OP-' + Math.floor(100000 + Math.random() * 900000);
-    }
-
-    async function fetchTiDBData(endpoint, fallback) {
-      try {
-        const res = await fetch(endpoint);
-        if (!res.ok) throw new Error("Network response was not ok");
-        const data = await res.json();
-        return (Array.isArray(data) && data.length > 0) ? data : fallback;
-      } catch (err) {
-        console.warn("Cloud bridge connection failed, using fallback:", err);
-        return fallback;
+      async function fetchTiDBData(endpoint, fallback) {
+        try {
+          const res = await fetch(endpoint, { cache: 'no-store' });
+          if (!res.ok) throw new Error("Network response was not ok");
+          const data = await res.json();
+          return (Array.isArray(data) && data.length > 0) ? data : fallback;
+        } catch (err) {
+          console.warn("Cloud bridge connection failed, using fallback:", err);
+          return fallback;
+        }
       }
-    }
 
-    async function postTiDBData(endpoint, payload) {
-      try {
+      async function postTiDBData(endpoint, payload) {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1050,446 +1148,225 @@
           throw new Error(errData.error || `Server responded with status ${res.status}`);
         }
         return await res.json();
-      } catch (err) {
-        console.error("Cloud bridge POST failed:", err);
-        throw err;
-      }
-    }
-
-    async function renderAppData() {
-      cachedAnnouncements = await fetchTiDBData(TIDB_API.announcements, fallbackAnnouncements);
-      let products = await fetchTiDBData(TIDB_API.products, fallbackProducts);
-
-      if (!products.some(p => p.link_url === 'zeromodel.html')) {
-        products.unshift({ id: 0, title: "ZeroModel Studio", description: "3D low-poly box studio with procedural textures, gizmos, and TiDB marketplace integration.", icon_name: "view_in_ar", link_url: "zeromodel.html", is_beta: true });
       }
 
-      if (!selectedAnnouncementId && cachedAnnouncements.length > 0) {
-        selectedAnnouncementId = cachedAnnouncements[0].id;
-      }
+      window.setWorkspaceView = function(mode) {
+        currentViewMode = mode;
+        localStorage.setItem('workspaceViewMode', mode);
+        const container = document.getElementById('cardsContainer');
+        const btnGrid = document.getElementById('btnViewGrid');
+        const btnRect = document.getElementById('btnViewRectangle');
+        if (container) {
+          container.className = `cards-container view-${mode}`;
+        }
+        btnGrid?.classList.toggle('active', mode === 'grid');
+        btnRect?.classList.toggle('active', mode === 'rectangle');
+      };
 
-      renderAnnouncementsWorkspace();
+      window.openModal = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'flex';
+        if (id === 'announcementsModal') renderAnnouncementsWorkspace();
+      };
 
-      const sidebarList = document.getElementById('sidebarProductsList');
-      if (sidebarList) {
-        sidebarList.innerHTML = products.map(prod => `
-          <a href="${prod.link_url}" class="sidebar-link">
-            <span class="material-symbols-outlined" style="font-size: 18px;">${prod.icon_name || 'extension'}</span> ${prod.title} ${prod.is_beta ? '<span class="beta-tag" style="font-size:0.55rem; padding:1px 4px; margin-left:auto;">BETA</span>' : ''}
-          </a>
-        `).join('');
-      }
+      window.closeModal = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      };
 
-      const cardsContainer = document.getElementById('cardsContainer');
-      if (cardsContainer) {
-        cardsContainer.innerHTML = products.map(prod => {
-          const isZeroModel = prod.link_url === 'zeromodel.html';
-          const iconName = isZeroModel ? 'open_in_new' : 'arrow_forward';
+      window.closeModalOnOverlay = function(event, id) {
+        if (event.target && event.target.id === id) {
+          window.closeModal(id);
+        }
+      };
 
-          return `
-            <div class="split-card">
-              <div class="split-card-top">
-                <span class="material-symbols-outlined split-card-icon">${prod.icon_name || 'extension'}</span>
+      window.selectAnnouncement = function(id) {
+        selectedAnnouncementId = id;
+        renderAnnouncementsWorkspace();
+      };
+
+      window.filterAnnouncements = function() {
+        renderAnnouncementsWorkspace();
+      };
+
+      window.manualReloadAnnouncements = async function() {
+        cachedAnnouncements = await fetchTiDBData(TIDB_API.announcements, fallbackAnnouncements);
+        if (!selectedAnnouncementId && cachedAnnouncements.length > 0) {
+          selectedAnnouncementId = cachedAnnouncements[0].id;
+        }
+        renderAnnouncementsWorkspace();
+      };
+
+      function renderAnnouncementsWorkspace() {
+        const listEl = document.getElementById('announcementsMasterList');
+        const detailEl = document.getElementById('announcementDetailView');
+        const query = (document.getElementById('annSearchInput')?.value || '').trim().toLowerCase();
+
+        const filtered = cachedAnnouncements.filter(a =>
+          !query ||
+          String(a.title || '').toLowerCase().includes(query) ||
+          String(a.description || '').toLowerCase().includes(query) ||
+          String(a.author || '').toLowerCase().includes(query)
+        );
+
+        if (listEl) {
+          listEl.innerHTML = filtered.map(ann => `
+            <div class="announcement-list-item ${ann.id === selectedAnnouncementId ? 'selected' : ''}" onclick="selectAnnouncement(${ann.id})">
+              <i class="ph-fill ph-${ann.icon_name || 'megaphone'}" style="font-size: 20px; color: #ffffff;"></i>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-weight: 700; font-size: 0.88rem; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ann.title}</div>
+                <div style="font-size: 0.72rem; color: #94a3b8; font-family: 'JetBrains Mono', monospace;">${ann.author || 'OP'}</div>
               </div>
-              <div class="split-card-bottom">
-                <div class="split-card-title">
-                  ${prod.title}
-                  ${prod.is_beta ? '<span class="beta-tag">BETA</span>' : ''}
-                </div>
-                <div class="split-card-desc">${prod.description}</div>
-                <a href="${prod.link_url}" class="btn-go">
-                  <span class="material-symbols-outlined" style="font-size: 18px;">${iconName}</span> ${isZeroModel ? 'Open Studio' : 'Go'}
+            </div>
+          `).join('') || `<div style="padding: 20px; color: #64748b; font-size: 0.84rem;">No announcements found.</div>`;
+        }
+
+        const current = filtered.find(a => a.id === selectedAnnouncementId) || filtered[0] || null;
+        if (detailEl) {
+          if (!current) {
+            detailEl.innerHTML = `<div style="color: #94a3b8;">Select an announcement from the feed.</div>`;
+            return;
+          }
+          detailEl.innerHTML = `
+            <div>
+              <h2 style="font-size: 1.6rem; font-weight: 800; color: #ffffff;">${current.title}</h2>
+              <div class="meta-pills-row">
+                <span class="pill-badge pill-verified">
+                  <i class="ph-fill ph-seal-check" style="font-size: 14px;"></i>
+                  ${current.author || 'OP'}
+                </span>
+                <span class="pill-badge pill-quickid">${current.quick_id || generateQuickId()}</span>
+              </div>
+            </div>
+            <p style="color: #cbd5e1; font-size: 0.96rem; line-height: 1.75;">${current.description}</p>
+            ${current.action_link ? `
+              <div>
+                <a href="${current.action_link}" class="btn-go">
+                  <span>Open Link</span>
+                  <i class="ph-bold ph-arrow-right" style="font-size: 16px;"></i>
                 </a>
               </div>
-            </div>
+            ` : ''}
           `;
-        }).join('');
-      }
-
-      const loader = document.getElementById('loadingOverlay');
-      if (loader) {
-        loader.style.opacity = '0';
-        setTimeout(() => loader.style.display = 'none', 400);
-      }
-    }
-
-    function renderAnnouncementsWorkspace() {
-      const searchVal = (document.getElementById('annSearchInput')?.value || '').toLowerCase();
-      const masterList = document.getElementById('announcementsMasterList');
-      const detailView = document.getElementById('announcementDetailView');
-
-      if (!masterList || !detailView) return;
-
-      const filtered = cachedAnnouncements.filter(ann => 
-        ann.title.toLowerCase().includes(searchVal) || 
-        ann.description.toLowerCase().includes(searchVal)
-      );
-
-      masterList.innerHTML = filtered.map(ann => `
-        <div class="announcement-list-item ${ann.id === selectedAnnouncementId ? 'selected' : ''}" onclick="selectAnnouncement(${ann.id})">
-          <span class="material-symbols-outlined fill-icon" style="font-size: 20px; color: #ffffff;">${ann.icon_name || 'campaign'}</span>
-          <div style="overflow: hidden;">
-            <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ann.title}</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">${ann.author || 'Operator'}</div>
-          </div>
-        </div>
-      `).join('');
-
-      const selected = cachedAnnouncements.find(ann => ann.id === selectedAnnouncementId) || filtered[0];
-
-      if (selected) {
-        const isOwnerVerified = (selected.author === 'NothingOrNo');
-        const quickId = selected.quick_id || generateQuickId();
-
-        detailView.innerHTML = `
-          <div>
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
-              <span class="material-symbols-outlined fill-icon" style="font-size: 32px; color: #ffffff;">${selected.icon_name || 'campaign'}</span>
-              <h2 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">${selected.title}</h2>
-            </div>
-            <div class="meta-pills-row">
-              <span class="pill-badge ${isOwnerVerified ? 'pill-verified' : 'pill-unverified'}">
-                <span class="material-symbols-outlined" style="font-size: 14px;">${isOwnerVerified ? 'verified' : 'person'}</span>
-                ${selected.author || 'Operator'} (${isOwnerVerified ? 'Verified Owner' : 'Team Member'})
-              </span>
-              <span class="pill-badge pill-quickid">
-                <span class="material-symbols-outlined" style="font-size: 14px;">tag</span>
-                ${quickId}
-              </span>
-            </div>
-          </div>
-          <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 24px; font-size: 0.96rem; color: #cbd5e1; line-height: 1.7;">
-            ${selected.description}
-          </div>
-          ${selected.action_link ? `
-            <div>
-              <a href="${selected.action_link}" target="_blank" class="btn-action">
-                <span class="material-symbols-outlined" style="font-size: 18px;">open_in_new</span> Open Link
-              </a>
-            </div>
-          ` : ''}
-        `;
-      } else {
-        detailView.innerHTML = `<div style="color: #94a3b8; text-align: center; margin-top: 40px;">No announcement selected.</div>`;
-      }
-    }
-
-    function selectAnnouncement(id) {
-      selectedAnnouncementId = id;
-      renderAnnouncementsWorkspace();
-    }
-
-    function filterAnnouncements() {
-      renderAnnouncementsWorkspace();
-    }
-
-    async function manualReloadAnnouncements() {
-      cachedAnnouncements = await fetchTiDBData(TIDB_API.announcements, fallbackAnnouncements);
-      renderAnnouncementsWorkspace();
-    }
-
-    function setWorkspaceView(mode) {
-      currentViewMode = mode;
-      localStorage.setItem('workspaceViewMode', mode);
-
-      const container = document.getElementById('cardsContainer');
-      const btnGrid = document.getElementById('btnViewGrid');
-      const btnRect = document.getElementById('btnViewRectangle');
-
-      if (container) {
-        container.className = `cards-container view-${mode}`;
-      }
-      if (btnGrid && btnRect) {
-        if (mode === 'grid') {
-          btnGrid.classList.add('active');
-          btnRect.classList.remove('active');
-        } else {
-          btnRect.classList.add('active');
-          btnGrid.classList.remove('active');
         }
       }
-    }
 
-    function openModal(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) modal.style.display = 'flex';
-    }
+      window.openOpModal = function() {
+        const content = document.getElementById('opModalContent');
+        if (!content) return;
 
-    function closeModal(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) modal.style.display = 'none';
-    }
-
-    function closeModalOnOverlay(event, modalId) {
-      if (event.target.id === modalId) {
-        closeModal(modalId);
-      }
-    }
-
-    function openOpModal() {
-      openModal('opModal');
-      renderOpModalContent();
-    }
-
-    function renderOpModalContent() {
-      const content = document.getElementById('opModalContent');
-      if (!content) return;
-
-      const isAuthed = sessionStorage.getItem('opAuthSession') === 'active';
-
-      if (!isAuthed) {
-        content.innerHTML = `
-          <div style="display: flex; flex-direction: column; gap: 16px; max-width: 440px; margin: 40px auto; width: 100%;">
-            <div style="display: flex; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
-              <button class="op-tab-btn ${opAuthTab === 'login' ? 'active' : ''}" onclick="setOpAuthTab('login')">Operator Login</button>
-              <button class="op-tab-btn ${opAuthTab === 'register' ? 'active' : ''}" onclick="setOpAuthTab('register')">Register Operator</button>
-            </div>
-
-            ${opAuthTab === 'login' ? `
-              <div class="op-card-section">
-                <div class="op-section-title"><span class="material-symbols-outlined">lock</span> Operator Authentication</div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">USERNAME</label>
-                  <input type="text" id="opLoginUser" class="form-input" placeholder="Enter operator username..." />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">PASSWORD</label>
-                  <input type="password" id="opLoginPass" class="form-input" placeholder="Enter password..." />
-                </div>
-                <div id="opLoginError" class="error-msg-text"></div>
-                <button class="btn-action" onclick="submitOpLogin()">Authenticate</button>
-              </div>
-            ` : `
-              <div class="op-card-section">
-                <div class="op-section-title"><span class="material-symbols-outlined">person_add</span> Register Operator</div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">CHOOSE USERNAME</label>
-                  <input type="text" id="opRegUser" class="form-input" placeholder="Operator username..." />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">CHOOSE PASSWORD</label>
-                  <input type="password" id="opRegPass" class="form-input" placeholder="Secure password..." />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">MASTER OPERATOR PASSKEY</label>
-                  <input type="password" id="opRegPasskey" class="form-input" placeholder="Master passkey..." />
-                </div>
-                <div id="opRegError" class="error-msg-text"></div>
-                <button class="btn-action" onclick="submitOpRegister()">Create Account</button>
-              </div>
-            `}
-          </div>
-        `;
-      } else {
         content.innerHTML = `
           <div class="op-tabs-bar">
-            <button class="op-tab-btn ${currentOpTab === 'announcements' ? 'active' : ''}" onclick="setOpTab('announcements')">
-              <span class="material-symbols-outlined" style="font-size:16px;">campaign</span> Manage Announcements
-            </button>
-            <button class="op-tab-btn ${currentOpTab === 'products' ? 'active' : ''}" onclick="setOpTab('products')">
-              <span class="material-symbols-outlined" style="font-size:16px;">extension</span> Manage Products
-            </button>
-            <button class="op-tab-btn ${currentOpTab === 'security' ? 'active' : ''}" onclick="setOpTab('security')">
-              <span class="material-symbols-outlined" style="font-size:16px;">security</span> IP & Security Bans
-            </button>
-            <button class="op-tab-btn" onclick="opLogout()" style="margin-left: auto; border-color: rgba(239,68,68,0.3); color: #f87171;">
-              <span class="material-symbols-outlined" style="font-size:16px;">logout</span> Logout
+            <button type="button" class="op-tab-btn ${opAuthTab === 'login' ? 'active' : ''}" onclick="setOpAuthTab('login')">Sign In</button>
+            <button type="button" class="op-tab-btn ${opAuthTab === 'register' ? 'active' : ''}" onclick="setOpAuthTab('register')">Register</button>
+          </div>
+          <div class="op-card-section">
+            <div class="op-section-title">
+              <i class="ph-fill ph-key"></i>
+              ${opAuthTab === 'login' ? 'OP Account Sign In' : 'Create OP Account'}
+            </div>
+            <input type="text" id="opUsernameInput" class="form-input" placeholder="OP Username" />
+            <input type="password" id="opPasswordInput" class="form-input" placeholder="Password" />
+            <div class="error-msg-text" id="opAuthError"></div>
+            <button type="button" class="btn-action" onclick="handleOpAuthSubmit()">
+              ${opAuthTab === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           </div>
-
-          ${currentOpTab === 'announcements' ? `
-            <div class="op-card-section">
-              <div class="op-section-title"><span class="material-symbols-outlined">add_box</span> Post New Announcement</div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">TITLE</label>
-                  <input type="text" id="newAnnTitle" class="form-input" placeholder="Announcement title..." />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">AUTHOR / OPERATOR</label>
-                  <input type="text" id="newAnnAuthor" class="form-input" value="NothingOrNo" />
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">MATERIAL ICON</label>
-                  <input type="text" id="newAnnIcon" class="form-input" value="campaign" />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">ACTION LINK (OPTIONAL)</label>
-                  <input type="text" id="newAnnLink" class="form-input" placeholder="https://..." />
-                </div>
-              </div>
-              <div>
-                <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">DESCRIPTION</label>
-                <textarea id="newAnnDesc" class="form-textarea" placeholder="Detailed update description..."></textarea>
-              </div>
-              <button class="btn-action" onclick="handleCreateAnnouncement()">Publish Announcement</button>
-            </div>
-          ` : currentOpTab === 'products' ? `
-            <div class="op-card-section">
-              <div class="op-section-title"><span class="material-symbols-outlined">post_add</span> Register / Update Product</div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">PRODUCT TITLE</label>
-                  <input type="text" id="newProdTitle" class="form-input" placeholder="Product name..." />
-                </div>
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">LINK URL</label>
-                  <input type="text" id="newProdLink" class="form-input" placeholder="e.g. tool.html" />
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
-                <div>
-                  <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">MATERIAL ICON</label>
-                  <input type="text" id="newProdIcon" class="form-input" value="extension" />
-                </div>
-              </div>
-              <div>
-                <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">DESCRIPTION</label>
-                <textarea id="newProdDesc" class="form-textarea" placeholder="Brief utility summary..."></textarea>
-              </div>
-              <button class="btn-action" onclick="handleCreateProduct()">Add Product Card</button>
-            </div>
-          ` : `
-            <div class="op-card-section">
-              <div class="op-section-title"><span class="material-symbols-outlined">gpp_bad</span> IP Security Management</div>
-              <div>
-                <label style="font-size:0.8rem; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">IP ADDRESS TO BAN</label>
-                <input type="text" id="banIpInput" class="form-input" placeholder="e.g. 192.168.1.50" />
-              </div>
-              <button class="btn-action" style="background:#ef4444; color:#ffffff;" onclick="handleIpBan()">Issue IP Ban</button>
-            </div>
-          `}
         `;
-      }
-    }
+        window.openModal('opModal');
+      };
 
-    function setOpAuthTab(tab) {
-      opAuthTab = tab;
-      renderOpModalContent();
-    }
+      window.setOpAuthTab = function(tab) {
+        opAuthTab = tab;
+        window.openOpModal();
+      };
 
-    function setOpTab(tab) {
-      currentOpTab = tab;
-      renderOpModalContent();
-    }
-
-    async function submitOpLogin() {
-      const username = document.getElementById('opLoginUser')?.value.trim();
-      const password = document.getElementById('opLoginPass')?.value.trim();
-      const errEl = document.getElementById('opLoginError');
-
-      if (!username || !password) {
-        if (errEl) { errEl.textContent = "Please fill in all fields."; errEl.style.display = 'block'; }
-        return;
-      }
-
-      try {
-        const res = await postTiDBData(`${TIDB_API.auth}/login`, { username, password });
-        
-        if (res.success) {
-          sessionStorage.setItem('opAuthSession', 'active');
-          sessionStorage.setItem('opAuthSessionUser', username);
-          renderOpModalContent();
-        } else {
-          throw new Error(res.error || "Authentication failed");
+      window.handleOpAuthSubmit = async function() {
+        const username = (document.getElementById('opUsernameInput')?.value || '').trim();
+        const password = (document.getElementById('opPasswordInput')?.value || '').trim();
+        const errEl = document.getElementById('opAuthError');
+        if (!username || !password) {
+          if (errEl) {
+            errEl.textContent = 'Please enter both username and password.';
+            errEl.style.display = 'block';
+          }
+          return;
         }
-      } catch (err) {
-        if (errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
-      }
-    }
-
-    async function submitOpRegister() {
-      const username = document.getElementById('opRegUser')?.value.trim();
-      const password = document.getElementById('opRegPass')?.value.trim();
-      const passkey = document.getElementById('opRegPasskey')?.value.trim();
-      const errEl = document.getElementById('opRegError');
-
-      if (!username || !password || !passkey) {
-        if (errEl) { errEl.textContent = "All fields required."; errEl.style.display = 'block'; }
-        return;
-      }
-
-      try {
-        const res = await postTiDBData(`${TIDB_API.auth}/register`, { username, password, passkey });
-        if (res.success) {
-          sessionStorage.setItem('opAuthSession', 'active');
-          sessionStorage.setItem('opAuthSessionUser', username);
-          renderOpModalContent();
-        } else {
-          throw new Error(res.error || "Registration failed");
+        try {
+          await postTiDBData(TIDB_API.auth, { action: opAuthTab, username, password });
+          window.closeModal('opModal');
+        } catch (err) {
+          if (errEl) {
+            errEl.textContent = err.message || 'Authentication failed.';
+            errEl.style.display = 'block';
+          }
         }
-      } catch (err) {
-        if (errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+      };
+
+      async function renderAppData() {
+        cachedAnnouncements = await fetchTiDBData(TIDB_API.announcements, fallbackAnnouncements);
+        let products = await fetchTiDBData(TIDB_API.products, fallbackProducts);
+
+        if (!products.some(p => p.link_url === 'zeromodel.html')) {
+          products.unshift({ id: 0, title: "ZeroModel Studio", description: "3D low-poly box studio with procedural textures, gizmos, and community marketplace integration.", icon_name: "cube", link_url: "zeromodel.html", is_beta: true });
+        }
+
+        if (!selectedAnnouncementId && cachedAnnouncements.length > 0) {
+          selectedAnnouncementId = cachedAnnouncements[0].id;
+        }
+
+        renderAnnouncementsWorkspace();
+
+        const sidebarList = document.getElementById('sidebarProductsList');
+        if (sidebarList) {
+          sidebarList.innerHTML = products.map(prod => `
+            <a href="${prod.link_url}" class="sidebar-link">
+              <i class="ph ph-${prod.icon_name || 'puzzle-piece'}" style="font-size: 18px;"></i>
+              <span>${prod.title}</span>
+              ${prod.is_beta ? '<span class="beta-tag" style="font-size:0.55rem; padding:1px 4px; margin-left:auto;">BETA</span>' : ''}
+            </a>
+          `).join('');
+        }
+
+        const cardsContainer = document.getElementById('cardsContainer');
+        if (cardsContainer) {
+          cardsContainer.innerHTML = products.map(prod => {
+            const isZeroModel = prod.link_url === 'zeromodel.html';
+            const iconName = isZeroModel ? 'arrow-up-right' : 'arrow-right';
+
+            return `
+              <div class="split-card">
+                <div class="split-card-top">
+                  <i class="ph-fill ph-${prod.icon_name || 'puzzle-piece'} split-card-icon"></i>
+                </div>
+                <div class="split-card-bottom">
+                  <div class="split-card-title">
+                    <span>${prod.title}</span>
+                    ${prod.is_beta ? '<span class="beta-tag">BETA</span>' : ''}
+                  </div>
+                  <p class="split-card-desc">${prod.description}</p>
+                  <a href="${prod.link_url}" class="btn-go">
+                    <span>Open</span>
+                    <i class="ph-bold ph-${iconName}" style="font-size: 16px;"></i>
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        window.setWorkspaceView(currentViewMode);
       }
-    }
 
-    function opLogout() {
-      sessionStorage.removeItem('opAuthSession');
-      renderOpModalContent();
-    }
-
-    async function handleCreateAnnouncement() {
-      const title = document.getElementById('newAnnTitle')?.value.trim();
-      const author = document.getElementById('newAnnAuthor')?.value.trim() || 'NothingOrNo';
-      const icon_name = document.getElementById('newAnnIcon')?.value.trim() || 'campaign';
-      const action_link = document.getElementById('newAnnLink')?.value.trim() || '';
-      const description = document.getElementById('newAnnDesc')?.value.trim();
-      const quick_id = generateQuickId();
-
-      if (!title || !description) {
-        alert("Title and description are required.");
-        return;
-      }
-
-      try {
-        await postTiDBData(TIDB_API.announcements, { title, author, icon_name, action_link, description, quick_id });
-        alert("Announcement published successfully!");
-        renderAppData();
-        closeModal('opModal');
-      } catch (err) {
-        alert("Failed to publish: " + err.message);
-      }
-    }
-
-    async function handleCreateProduct() {
-      const title = document.getElementById('newProdTitle')?.value.trim();
-      const link_url = document.getElementById('newProdLink')?.value.trim();
-      const icon_name = document.getElementById('newProdIcon')?.value.trim() || 'extension';
-      const description = document.getElementById('newProdDesc')?.value.trim();
-
-      if (!title || !link_url || !description) {
-        alert("All product fields are required.");
-        return;
-      }
-
-      try {
-        await postTiDBData(TIDB_API.products, { title, link_url, icon_name, description });
-        alert("Product registered successfully!");
-        renderAppData();
-        closeModal('opModal');
-      } catch (err) {
-        alert("Failed to register product: " + err.message);
-      }
-    }
-
-    async function handleIpBan() {
-      const ip = document.getElementById('banIpInput')?.value.trim();
-      if (!ip) { alert("Enter a valid IP address."); return; }
-
-      try {
-        await postTiDBData(TIDB_API.ipBans, { ip_address: ip });
-        alert(`IP address ${ip} has been successfully banned.`);
-        document.getElementById('banIpInput').value = '';
-      } catch (err) {
-        alert("Failed to ban IP: " + err.message);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      setWorkspaceView(currentViewMode);
-      renderAppData();
-    });
+      window.addEventListener('DOMContentLoaded', async () => {
+        await renderAppData();
+        const loader = document.getElementById('loadingOverlay');
+        if (loader) {
+          loader.style.opacity = '0';
+          loader.style.visibility = 'hidden';
+        }
+      });
+    })();
   </script>
 </body>
 </html>
