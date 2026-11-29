@@ -1,21 +1,21 @@
 [
   {
-    "name": "Creator Spotlight",
-    "handle": "@creatorhandle",
+    "name": "AustinTechNT",
+    "handle": "@AustinTechNT",
     "icon": "ph-youtube-logo",
-    "button_link": "youtuber.html",
+    "button_link": "austintechnt.html",
     "secondary_link": {
-      "label": "youtube.com/@creatorhandle",
-      "url": "https://www.youtube.com/@creatorhandle"
+      "label": "Youtube",
+      "url": "https://www.youtube.com/channel/UC57tT6-HD5xGWjm9y2Y7OzA"
     },
     "tag": "YouTuber",
-    "bio": "Dedicated creator hub featuring latest uploads, featured video theater, gear & setup breakdown, and direct community links.",
+    "bio": "Hello, my name is Austin! I make videos experimenting with Windows and sometimes review software. Consider subscribing if you enjoy my content! :)",
     "featured": true
   },
   {
-    "name": "NothingOrNo Hub",
+    "name": "NothingOrNo",
     "handle": "@nothingorno",
-    "icon": "ph-git-branch",
+    "icon": "ph-seal-check",
     "button_link": "https://github.com/nothingorno/nothingorno.github.io",
     "secondary_link": {
       "label": "github.com/nothingorno/nothingorno.github.io",
