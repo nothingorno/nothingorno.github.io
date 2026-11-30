@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 • NothingOrNo</title>
+
+  <!-- Web Icon / Favicon -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+
+  <!-- Montserrat, JetBrains Mono, Phosphor Icons & QR Generator -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      color: #e3e2e6;
+      background-color: #070709;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 76px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle Technical Grid Background Overlay */
+    .bg-grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Floating Background Rounded Tiles */
+    .bg-cubes-container {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-cube {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.32);
+      animation: floatCube 12s infinite ease-in-out;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.75);
+      user-select: none;
+    }
+
+    .bg-cube:nth-child(1)  { top: 5%;   left: 4%;  animation-delay: 0s; }
+    .bg-cube:nth-child(2)  { top: 25%;  left: 12%; animation-delay: -2s; }
+    .bg-cube:nth-child(3)  { top: 50%;  left: 3%;  animation-delay: -4s; }
+    .bg-cube:nth-child(4)  { top: 75%;  left: 10%; animation-delay: -6s; }
+    .bg-cube:nth-child(5)  { top: 8%;   right: 5%; animation-delay: -1s; }
+    .bg-cube:nth-child(6)  { top: 30%;  right: 14%; animation-delay: -3s; }
+    .bg-cube:nth-child(7)  { top: 55%;  right: 6%; animation-delay: -5s; }
+    .bg-cube:nth-child(8)  { top: 80%;  right: 12%; animation-delay: -7s; }
+    .bg-cube:nth-child(9)  { top: 15%;  left: 80%; animation-delay: -8s; font-size: 1.1rem; color: rgba(255, 255, 255, 0.45); }
+    .bg-cube:nth-child(10) { top: 68%;  left: 82%; animation-delay: -9s; }
+    .bg-cube:nth-child(11) { top: 40%;  left: 6%;  animation-delay: -2.5s; }
+    .bg-cube:nth-child(12) { top: 88%;  left: 45%; animation-delay: -4.5s; }
+
+    @keyframes floatCube {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-20px) scale(1.04); }
+    }
+
+    /* Glass Topbar */
+    .navbar {
+      width: 100%;
+      max-width: calc(100vw - 32px);
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 14px 28px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 16px 44px rgba(0, 0, 0, 0.7);
+      position: relative;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-topbar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-topbar-icon i {
+      font-size: 20px;
+      color: #f1f5f9;
+      transition: color 0.2s ease;
+    }
+
+    .btn-topbar-icon:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-topbar-icon:hover i {
+      color: #000000;
+    }
+
+    /* Centered 404 Stage */
+    .error-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .error-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 48px 36px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 20px 55px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .error-icon-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .error-icon-badge i {
+      font-size: 32px;
+      color: #ffffff;
+    }
+
+    /* Secret 404 Trigger */
+    .error-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(3.6rem, 11vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2px;
+      color: #ffffff;
+      background: none;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      text-shadow: 0 0 32px rgba(255, 255, 255, 0.18);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.2s ease;
+    }
+
+    .error-code:hover {
+      transform: scale(1.04);
+      text-shadow: 0 0 36px rgba(255, 255, 255, 0.38);
+    }
+
+    .error-code:active {
+      transform: scale(0.97);
+    }
+
+    .error-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+    }
+
+    .error-desc {
+      color: #94a3b8;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      max-width: 480px;
+    }
+
+    .path-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 14px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .error-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-primary-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #000000;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: 1px solid #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-pill:hover {
+      background: #e2e8f0;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* 3D Rotatable Dev Card Overlay */
+    .card-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 250;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 20px;
+    }
+
+    .card-modal-overlay.open {
+      display: flex;
+    }
+
+    .card-3d-scene {
+      width: 280px;
+      height: 390px;
+      perspective: 1200px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      animation: cardSpawn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-3d-scene:active {
+      cursor: grabbing;
+    }
+
+    @keyframes cardSpawn {
+      from { opacity: 0; transform: scale(0.9) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card-3d-object {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: rgba(16, 17, 23, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 24px 65px rgba(0, 0, 0, 0.92);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-mono-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .card-dev-center {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-dev-tag {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .card-dev-note {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+
+    .card-mono-bottom {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #71717a;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img,
+    .qr-frame canvas {
+      display: block;
+      border-radius: 4px;
+    }
+
+    .card-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 950px;
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 500;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Mobile Bottom Pill Navbar */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 96px;
+      }
+      .error-card {
+        padding: 36px 22px;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 32px);
+        max-width: 400px;
+        height: 60px;
+        background: rgba(20, 20, 28, 0.82);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 12px 40px rgba(0, 0, 0, 0.9);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+      }
+      .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex: 1;
+        height: 100%;
+      }
+      .mobile-nav-item i {
+        font-size: 20px;
+        color: #94a3b8;
+      }
+      .mobile-nav-item:hover,
+      .mobile-nav-item.active {
+        color: #ffffff;
+      }
+      .mobile-nav-item:hover i,
+      .mobile-nav-item.active i {
+        color: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Technical Grid Background Wallpaper -->
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Rounded Background Tiles Wallpaper -->
+  <div class="bg-cubes-container">
+    <div class="bg-cube">Nothing</div>
+    <div class="bg-cube">OrNo</div>
+    <div class="bg-cube">Studio</div>
+    <div class="bg-cube">Crew</div>
+    <div class="bg-cube">C++</div>
+    <div class="bg-cube">.dll</div>
+    <div class="bg-cube">Nano</div>
+    <div class="bg-cube">Engine</div>
+    <div class="bg-cube">404</div>
+    <div class="bg-cube">MatriX</div>
+    <div class="bg-cube">KinematiX</div>
+    <div class="bg-cube">ZeroModel</div>
+  </div>
+
+  <!-- Topbar -->
+  <nav class="navbar">
+    <a href="/index.html" class="brand-title">NothingOrNo</a>
+
+    <div class="nav-links">
+      <a href="/friends.html" class="btn-topbar-icon" title="Partners" aria-label="Partners">
+        <i class="ph ph-users-three"></i>
+      </a>
+      <a href="/index.html" class="btn-topbar-icon" title="Hub" aria-label="Hub">
+        <i class="ph-fill ph-house"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Center 404 Card -->
+  <main class="error-stage">
+    <section class="error-card">
+      <div class="error-icon-badge">
+        <i class="ph-fill ph-warning-octagon"></i>
+      </div>
+
+      <button type="button" class="error-code" id="trigger404Card" aria-label="404">404</button>
+
+      <h1 class="error-title" id="errorTitle">Nothing Here… Or No?</h1>
+      <p class="error-desc" id="errorDesc">The page you requested doesn't exist, was moved, or hasn't been deployed yet.</p>
+
+      <div class="path-pill" id="missingPathDisplay">/unknown</div>
+
+      <div class="error-actions">
+        <a href="/index.html" class="btn-primary-pill">
+          <i class="ph-bold ph-house" style="font-size: 16px;"></i>
+          <span>Back to Hub</span>
+        </a>
+        <button type="button" class="btn-secondary-pill" onclick="history.length > 1 ? history.back() : (window.location.href = '/index.html')">
+          <i class="ph-bold ph-arrow-left" style="font-size: 16px;"></i>
+          <span>Go Back</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3D Rotatable Dev Card Modal -->
+  <div class="card-modal-overlay" id="cardModalOverlay" onclick="closeCardModalOnBackdrop(event)">
+    <div class="card-3d-scene" id="card3dScene">
+      <div class="card-3d-object" id="card3dObject">
+
+        <!-- Front Face -->
+        <div class="card-face card-face-front">
+          <div class="card-mono-top">
+            <span>nothingorno</span>
+            <span>404.html</span>
+          </div>
+
+          <div class="card-dev-center">
+            <div class="card-dev-tag">// not found</div>
+            <div class="card-dev-note">nothing here except a 3d card i threw together. drag to spin or flip it.</div>
+          </div>
+
+          <div class="card-mono-bottom">
+            <span id="cardPathLabel">/404</span>
+            <span>flip -&gt;</span>
+          </div>
+        </div>
+
+        <!-- Back Face (Rickroll QR) -->
+        <div class="card-face card-face-back">
+          <div class="card-mono-top">
+            <span>qr.png</span>
+            <span>scan it</span>
+          </div>
+
+          <div class="qr-frame" id="rickrollQrBox"></div>
+
+          <div class="card-mono-bottom">
+            <span>nothingorno</span>
+            <span>404</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card-controls-bar">
+      <button type="button" class="btn-secondary-pill" id="flipCardBtn">
+        <i class="ph-bold ph-arrows-clockwise" style="font-size: 16px;"></i>
+        <span>Flip</span>
+      </button>
+      <button type="button" class="btn-primary-pill" onclick="closeCardModal()">
+        <i class="ph-bold ph-x" style="font-size: 16px;"></i>
+        <span>Close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-bar">
+    <a href="/index.html" class="mobile-nav-item">
+      <i class="ph-fill ph-house"></i>
+      Hub
+    </a>
+    <a href="/friends.html" class="mobile-nav-item">
+      <i class="ph ph-users-three"></i>
+      Partners
+    </a>
+    <a href="/austintechnt.html" class="mobile-nav-item">
+      <i class="ph ph-youtube-logo"></i>
+      AustinTechNT
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <div>NothingOrNo • Independent Asset Showcase</div>
+  </footer>
+
+  <script>
+    (() => {
+      const titlesPool = [
+        {
+          tabTitle: "404 • Nothing Or No?",
+          heading: "Nothing Here… Or No?",
+          desc: "The page you requested doesn't exist, was moved, or hasn't been deployed yet."
+        },
+        {
+          tabTitle: "404 • Route Not Found",
+          heading: "Route Returned NULL",
+          desc: "Looked through every directory and pointer—this path isn't mapped to anything."
+        },
+        {
+          tabTitle: "404 • Gone Into The Void",
+          heading: "Slipped Into The Void",
+          desc: "Either this link is ancient or someone renamed the file without telling the hub."
+        },
+        {
+          tabTitle: "404 • 0x194",
+          heading: "0x194 — Missing Sector",
+          desc: "Requested asset was not found on this host. Try heading back to the main hub."
+        },
+        {
+          tabTitle: "404 • Still Compiling?",
+          heading: "Probably Still Compiling",
+          desc: "Maybe the build hasn't shipped yet, or maybe you typed a cool URL that doesn't exist."
+        },
+        {
+          tabTitle: "404 • Lost Packet",
+          heading: "Packet Dropped in Transit",
+          desc: "The route you followed didn't resolve to a live page."
+        }
+      ];
+
+      const picked = titlesPool[Math.floor(Math.random() * titlesPool.length)];
+      document.title = picked.tabTitle;
+      const h1 = document.getElementById('errorTitle');
+      const desc = document.getElementById('errorDesc');
+      if (h1) h1.textContent = picked.heading;
+      if (desc) desc.textContent = picked.desc;
+
+      const currentPath = window.location.pathname || '/404';
+      const pathEl = document.getElementById('missingPathDisplay');
+      const cardPathLabel = document.getElementById('cardPathLabel');
+      if (pathEl) pathEl.textContent = currentPath;
+      if (cardPathLabel) cardPathLabel.textContent = currentPath;
+
+      // 3D Card Modal & Rotation
+      const overlay = document.getElementById('cardModalOverlay');
+      const scene = document.getElementById('card3dScene');
+      const cardObj = document.getElementById('card3dObject');
+      const qrBox = document.getElementById('rickrollQrBox');
+
+      let qrGenerated = false;
+      let rotX = 8;
+      let rotY = -16;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      function applyCardTransform(smooth = false) {
+        cardObj.style.transition = smooth ? 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+        cardObj.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      }
+
+      function openCardModal() {
+        if (!qrGenerated && qrBox && typeof QRCode !== 'undefined') {
+          new QRCode(qrBox, {
+            text: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            width: 176,
+            height: 176,
+            colorDark: "#070709",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          qrGenerated = true;
+        }
+        rotX = 8;
+        rotY = -16;
+        applyCardTransform(false);
+        overlay.classList.add('open');
+      }
+
+      function closeCardModal() {
+        overlay.classList.remove('open');
+      }
+
+      window.closeCardModal = closeCardModal;
+      window.closeCardModalOnBackdrop = (e) => {
+        if (e.target === overlay) closeCardModal();
+      };
+
+      document.getElementById('trigger404Card')?.addEventListener('click', openCardModal);
+
+      document.getElementById('flipCardBtn')?.addEventListener('click', () => {
+        rotY += 180;
+        rotX = 0;
+        applyCardTransform(true);
+      });
+
+      scene?.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        cardObj.style.transition = 'none';
+        scene.setPointerCapture(e.pointerId);
+      });
+
+      scene?.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        rotY += dx * 0.65;
+        rotX = Math.max(-75, Math.min(75, rotX - dy * 0.55));
+        applyCardTransform(false);
+      });
+
+      const stopDrag = () => {
+        isDragging = false;
+      };
+
+      scene?.addEventListener('pointerup', stopDrag);
+      scene?.addEventListener('pointercancel', stopDrag);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) {
+          closeCardModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
