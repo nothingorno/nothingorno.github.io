@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 10 • W10-HVM</title>
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    :root {
+      --taskbar-h: 40px;
+      --bg-void: #070709;
+      --glass-dark: rgba(14, 15, 20, 0.86);
+      --glass-surface: rgba(22, 24, 32, 0.88);
+      --glass-tile: rgba(255, 255, 255, 0.06);
+      --border-hairline: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #ffffff;
+      --accent-fg: #070709;
+      --font-ui: 'Montserrat', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      user-select: none;
+    }
+
+    body.dragging {
+      cursor: grabbing !important;
+    }
+
+    /* =========================================================
+       1. NOTHINGORNO DARK LOGON & LOCK SCREEN (W10-HVM)
+       ========================================================= */
+    .logon-root {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      overflow: hidden;
+      background: #060608;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .logon-root.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Original Dark Monochrome Spotlight Wallpaper */
+    .lock-bg-layer {
+      position: absolute;
+      inset: -24px;
+      background:
+        radial-gradient(circle at 68% 36%, rgba(255, 255, 255, 0.13) 0%, rgba(148, 163, 184, 0.06) 28%, transparent 58%),
+        radial-gradient(circle at 22% 78%, rgba(255, 255, 255, 0.06) 0%, transparent 48%),
+        linear-gradient(145deg, #050507 0%, #0d0f15 52%, #050507 100%);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .lock-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    .lock-bg-rings {
+      position: absolute;
+      right: 12%;
+      top: 16%;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 0 0 54px rgba(255, 255, 255, 0.02),
+        0 0 0 110px rgba(255, 255, 255, 0.015),
+        inset 0 0 70px rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+
+    .logon-root.signin-active .lock-bg-layer {
+      filter: blur(22px) brightness(0.68);
+      transform: scale(1.06);
+    }
+
+    /* Lock Curtain (slides up on click / keypress) */
+    .lock-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 0 48px 48px;
+      cursor: pointer;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .logon-root.signin-active .lock-curtain {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lock-clock-time {
+      font-size: clamp(4.2rem, 8vw, 6.2rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -2px;
+      color: #ffffff;
+    }
+
+    .lock-clock-date {
+      font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+      font-weight: 400;
+      margin-top: 10px;
+      color: #e2e8f0;
+    }
+
+    .lock-bottom-right {
+      position: absolute;
+      right: 28px;
+      bottom: 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #e2e8f0;
+      font-size: 20px;
+    }
+
+    /* Sign-in Screen (W10-HVM) */
+    .signin-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 0.3s ease 0.08s, transform 0.3s ease 0.08s;
+      pointer-events: none;
+    }
+
+    .logon-root.signin-active .signin-panel {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .user-avatar-circle {
+      width: 172px;
+      height: 172px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+    }
+
+    .user-avatar-circle i {
+      font-size: 86px;
+      color: #e2e8f0;
+    }
+
+    .user-display-name {
+      font-size: 2rem;
+      font-weight: 500;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      margin-bottom: 22px;
+    }
+
+    .password-box-row {
+      display: flex;
+      align-items: stretch;
+      width: 294px;
+      height: 36px;
+      background: rgba(18, 20, 27, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .password-box-row:focus-within {
+      border-color: #ffffff;
+    }
+
+    .password-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0 11px;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      color: #ffffff;
+      background: transparent;
+    }
+
+    .password-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .password-submit-btn {
+      width: 36px;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .password-submit-btn:hover {
+      background: #ffffff;
+      color: #070709;
+    }
+
+    .signin-status-row {
+      margin-top: 16px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .signin-status-row.visible {
+      opacity: 1;
+    }
+
+    .win10-spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .signin-corner-actions {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .signin-corner-btn {
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e2e8f0;
+      font-size: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .signin-corner-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       2. NOTHINGORNO DARK DESKTOP WALLPAPERS
+       ========================================================= */
+    .desktop-wallpaper {
+      position: fixed;
+      inset: 0;
+      bottom: var(--taskbar-h);
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 65% 42%, rgba(255, 255, 255, 0.09) 0%, rgba(148, 163, 184, 0.04) 35%, transparent 65%),
+        linear-gradient(145deg, #060608 0%, #0d0e14 55%, #050507 100%);
+    }
+
+    .desktop-wallpaper[data-theme="obsidian"] {
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.014) 0px, rgba(255, 255, 255, 0.014) 2px, transparent 2px, transparent 16px),
+        linear-gradient(135deg, #050507 0%, #0c0d12 100%);
+    }
+
+    .desktop-wallpaper[data-theme="horizon"] {
+      background:
+        radial-gradient(circle at 50% 68%, rgba(255, 255, 255, 0.12), transparent 46%),
+        linear-gradient(180deg, #050609 0%, #10121b 60%, #06070a 100%);
+    }
+
+    .desktop-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      pointer-events: none;
+    }
+
+    .desktop-prism {
+      position: absolute;
+      top: -15%;
+      left: 52%;
+      width: 34%;
+      height: 140%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+      transform: skewX(-18deg);
+      filter: blur(22px);
+      pointer-events: none;
+    }
+
+    .desktop-watermark {
+      position: fixed;
+      right: 22px;
+      bottom: calc(var(--taskbar-h) + 16px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.24);
+      text-align: right;
+      line-height: 1.45;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Desktop Icons Grid */
+    .desktop-icons {
+      position: fixed;
+      inset: 0;
+      bottom: var(--taskbar-h);
+      padding: 10px 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 80px);
+      grid-auto-rows: 88px;
+      grid-auto-flow: column;
+      gap: 4px;
+      align-content: start;
+      z-index: 2;
+    }
+
+    .desktop-icons.hidden {
+      display: none;
+    }
+
+    .desk-icon {
+      width: 80px;
+      height: 86px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px;
+      cursor: default;
+      text-align: center;
+    }
+
+    .desk-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .desk-icon.selected {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .desk-icon i {
+      font-size: 26px;
+      color: #ffffff;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
+    }
+
+    .desk-icon-label {
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #f8fafc;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      word-break: break-word;
+    }
+
+    /* =========================================================
+       3. WINDOWS 10 DARK GLASS WINDOWS
+       ========================================================= */
+    .windows-container {
+      position: fixed;
+      inset: 0;
+      bottom: var(--taskbar-h);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .w10-window {
+      position: absolute;
+      min-width: 340px;
+      min-height: 220px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.82);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+    }
+
+    .w10-window.focused {
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 62px rgba(0, 0, 0, 0.92);
+    }
+
+    .w10-window.minimized {
+      display: none;
+    }
+
+    .w10-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: calc(100vh - var(--taskbar-h)) !important;
+    }
+
+    .w10-titlebar {
+      height: 31px;
+      background: rgba(10, 11, 15, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 10px;
+      flex-shrink: 0;
+    }
+
+    .w10-title-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .w10-title-info i {
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .w10-title-info span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w10-caption-btns {
+      display: flex;
+      height: 100%;
+    }
+
+    .w10-cap-btn {
+      width: 44px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+
+    .w10-cap-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .w10-cap-btn.close:hover {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .w10-content {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      background: rgba(11, 12, 17, 0.78);
+      color: #f1f5f9;
+    }
+
+    .resize-edge {
+      position: absolute;
+      z-index: 6;
+    }
+    .resize-e { top: 4px; right: -3px; width: 6px; height: calc(100% - 8px); cursor: ew-resize; }
+    .resize-s { bottom: -3px; left: 4px; width: calc(100% - 8px); height: 6px; cursor: ns-resize; }
+    .resize-se { bottom: -4px; right: -4px; width: 12px; height: 12px; cursor: nwse-resize; }
+
+    /* Snap Overlay */
+    .snap-ghost {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      z-index: 400;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* =========================================================
+       4. WINDOWS 10 DARK GLASS TASKBAR & START MENU
+       ========================================================= */
+    .w10-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--taskbar-h);
+      background: var(--glass-dark);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 500;
+    }
+
+    .tb-left {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tb-start-btn {
+      width: 48px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      flex-shrink: 0;
+    }
+
+    .tb-start-btn:hover,
+    .tb-start-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tb-search-box {
+      width: 236px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 12px;
+      color: #94a3b8;
+      font-size: 12.5px;
+      cursor: text;
+      flex-shrink: 0;
+    }
+
+    .tb-search-box:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+    }
+
+    .tb-search-box.hidden {
+      display: none;
+    }
+
+    .tb-tasks {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 2px;
+      padding: 0 4px;
+      overflow-x: auto;
+    }
+
+    .tb-task-item {
+      height: 100%;
+      min-width: 44px;
+      max-width: 168px;
+      padding: 0 11px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+      color: #e2e8f0;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: default;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tb-task-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tb-task-item.focused {
+      background: rgba(255, 255, 255, 0.16);
+      border-bottom: 2px solid #ffffff;
+      color: #ffffff;
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    .tb-tray-icon {
+      width: 28px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+
+    .tb-tray-icon:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .tb-clock {
+      height: 100%;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      cursor: default;
+    }
+
+    .tb-clock:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tb-peek {
+      width: 6px;
+      height: 100%;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      margin-left: 4px;
+      cursor: default;
+    }
+
+    .tb-peek:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Classic Windows 10 Start Menu Structure in Dark Monochrome Glass */
+    .w10-start-menu {
+      position: fixed;
+      left: 0;
+      bottom: var(--taskbar-h);
+      width: 636px;
+      max-width: 100vw;
+      height: 496px;
+      max-height: calc(100vh - var(--taskbar-h));
+      background: rgba(14, 15, 21, 0.92);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border-top: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.88);
+      display: none;
+      z-index: 450;
+    }
+
+    .w10-start-menu.open {
+      display: flex;
+    }
+
+    .sm-rail {
+      width: 48px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .sm-rail-group {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .sm-rail-btn {
+      width: 48px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .sm-rail-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+    }
+
+    .sm-avatar-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .sm-apps {
+      width: 238px;
+      padding: 10px 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .sm-letter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 10px 4px;
+    }
+
+    .sm-app-btn {
+      height: 36px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: default;
+      text-align: left;
+    }
+
+    .sm-app-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+    }
+
+    .sm-app-badge {
+      width: 24px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .sm-tiles {
+      flex: 1;
+      padding: 14px 16px;
+      overflow-y: auto;
+    }
+
+    .sm-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .sm-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+
+    .w10-tile {
+      height: 90px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      cursor: default;
+      text-align: left;
+    }
+
+    .w10-tile:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .w10-tile.wide {
+      grid-column: span 2;
+    }
+
+    .w10-tile-icon {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .w10-tile-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    /* Context Menu */
+    .w10-ctx-menu {
+      position: fixed;
+      width: 224px;
+      background: rgba(18, 19, 27, 0.96);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      padding: 4px 0;
+      display: none;
+      flex-direction: column;
+      z-index: 800;
+    }
+
+    .w10-ctx-menu.open {
+      display: flex;
+    }
+
+    .w10-ctx-item {
+      height: 30px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      color: #f1f5f9;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: default;
+      text-align: left;
+    }
+
+    .w10-ctx-item:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .w10-ctx-sep {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 4px 0;
+    }
+
+    /* Clock Flyout */
+    .w10-clock-flyout {
+      position: fixed;
+      right: 0;
+      bottom: var(--taskbar-h);
+      width: 336px;
+      background: rgba(14, 15, 21, 0.94);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border-hairline);
+      border-left: 1px solid var(--border-hairline);
+      padding: 18px 20px;
+      box-shadow: -8px -8px 32px rgba(0, 0, 0, 0.8);
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 460;
+    }
+
+    .w10-clock-flyout.open {
+      display: flex;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .cal-day {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-day.today {
+      background: #ffffff;
+      color: #070709;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       5. BUILT-IN WIN10 DARK APP CONTROLS
+       ========================================================= */
+    .win-btn {
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .win-btn.accent {
+      background: #ffffff;
+      color: #070709;
+      border-color: #ffffff;
+    }
+
+    .exp-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .exp-addr {
+      flex: 1;
+      height: 26px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .exp-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .exp-nav {
+      width: 170px;
+      background: rgba(0, 0, 0, 0.25);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exp-nav-btn {
+      height: 30px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .exp-nav-btn:hover,
+    .exp-nav-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .exp-files {
+      flex: 1;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-auto-rows: 88px;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .exp-item {
+      padding: 8px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      font-size: 11.5px;
+    }
+
+    .exp-item i {
+      font-size: 24px;
+      color: #ffffff;
+    }
+
+    .exp-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tm-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 8px;
+    }
+
+    .tm-tab {
+      padding: 7px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #94a3b8;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tm-tab.active {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    .tm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .tm-table th,
+    .tm-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: left;
+    }
+
+    .tm-table th {
+      background: rgba(255, 255, 255, 0.03);
+      color: #94a3b8;
+    }
+
+    .set-wrap {
+      display: flex;
+      height: 100%;
+    }
+
+    .set-side {
+      width: 188px;
+      background: rgba(0, 0, 0, 0.25);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 0;
+    }
+
+    .set-side-btn {
+      width: 100%;
+      height: 36px;
+      padding: 0 16px;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: #cbd5e1;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .set-side-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-left-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .set-main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .set-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12.5px;
+    }
+
+    .cmd-box {
+      flex: 1;
+      background: #070709;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cmd-in {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .np-menu {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .np-area {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      color: #f1f5f9;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       LOCK & LOGON SCREEN (W10-HVM)
+       ========================================================= -->
+  <div class="logon-root" id="logonRoot">
+    <div class="lock-bg-layer">
+      <div class="lock-bg-grid"></div>
+      <div class="lock-bg-rings"></div>
+    </div>
+
+    <!-- Lock Curtain -->
+    <div class="lock-curtain" id="lockCurtain">
+      <div class="lock-clock-time" id="lockTimeDisplay">6:29</div>
+      <div class="lock-clock-date" id="lockDateDisplay">Monday, November 30</div>
+
+      <div class="lock-bottom-right" title="Network">
+        <i class="ph ph-desktop"></i>
+      </div>
+    </div>
+
+    <!-- Sign-in Screen (W10-HVM) -->
+    <div class="signin-panel" id="signinPanel">
+      <div class="user-avatar-circle" aria-hidden="true">
+        <i class="ph-light ph-user"></i>
+      </div>
+
+      <div class="user-display-name">W10-HVM</div>
+
+      <form class="password-box-row" id="signinForm">
+        <input
+          type="password"
+          class="password-input"
+          id="passwordInput"
+          placeholder="Password"
+          autocomplete="off"
+        />
+        <button type="submit" class="password-submit-btn" title="Sign in" aria-label="Sign in">
+          <i class="ph-bold ph-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="signin-status-row" id="signinStatus">
+        <div class="win10-spinner"></div>
+        <span>Welcome</span>
+      </div>
+
+      <div class="signin-corner-actions">
+        <button type="button" class="signin-corner-btn" title="Internet access">
+          <i class="ph ph-desktop"></i>
+        </button>
+        <button type="button" class="signin-corner-btn" title="Ease of Access">
+          <i class="ph ph-clock-counter-clockwise"></i>
+        </button>
+        <button type="button" class="signin-corner-btn" id="lockBackBtn" title="Lock screen">
+          <i class="ph ph-power"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NOTHINGORNO DARK DESKTOP & WINDOWS 10 SHELL
+       ========================================================= -->
+  <div class="desktop-wallpaper" id="desktopWallpaper" data-theme="hero">
+    <div class="desktop-grid-overlay"></div>
+    <div class="desktop-prism"></div>
+  </div>
+  <div class="desktop-watermark">
+    NothingOrNo Windows 10<br />
+    W10-HVM • Build 19045.nothingorno
+  </div>
+
+  <div class="desktop-icons" id="desktopIcons">
+    <div class="desk-icon" data-app="explorer">
+      <i class="ph-fill ph-desktop"></i>
+      <span class="desk-icon-label">This PC</span>
+    </div>
+    <div class="desk-icon" data-app="edge">
+      <i class="ph-fill ph-globe"></i>
+      <span class="desk-icon-label">Hub Browser</span>
+    </div>
+    <div class="desk-icon" data-app="taskmgr">
+      <i class="ph-fill ph-cpu"></i>
+      <span class="desk-icon-label">NanoManager</span>
+    </div>
+    <div class="desk-icon" data-app="cmd">
+      <i class="ph-fill ph-terminal-window"></i>
+      <span class="desk-icon-label">Command Prompt</span>
+    </div>
+    <div class="desk-icon" data-app="notepad">
+      <i class="ph-fill ph-note-pencil"></i>
+      <span class="desk-icon-label">Notepad</span>
+    </div>
+    <div class="desk-icon" data-app="settings">
+      <i class="ph-fill ph-gear"></i>
+      <span class="desk-icon-label">Settings</span>
+    </div>
+  </div>
+
+  <div class="windows-container" id="windowsContainer"></div>
+  <div class="snap-ghost" id="snapGhost"></div>
+
+  <!-- Classic Windows 10 Start Menu Structure -->
+  <div class="w10-start-menu" id="startMenu">
+    <div class="sm-rail">
+      <div class="sm-rail-group">
+        <button type="button" class="sm-rail-btn" title="Start">
+          <i class="ph ph-list"></i>
+        </button>
+      </div>
+      <div class="sm-rail-group">
+        <button type="button" class="sm-rail-btn" title="W10-HVM" onclick="openApp('settings')">
+          <span class="sm-avatar-mini"><i class="ph ph-user"></i></span>
+        </button>
+        <button type="button" class="sm-rail-btn" title="File Explorer" onclick="openApp('explorer')">
+          <i class="ph ph-folder"></i>
+        </button>
+        <button type="button" class="sm-rail-btn" title="Settings" onclick="openApp('settings')">
+          <i class="ph ph-gear"></i>
+        </button>
+        <button type="button" class="sm-rail-btn" title="Lock" id="startPowerBtn">
+          <i class="ph ph-power"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="sm-apps">
+      <div class="sm-letter">C</div>
+      <button type="button" class="sm-app-btn" onclick="openApp('calc')">
+        <span class="sm-app-badge"><i class="ph ph-calculator"></i></span><span>Calculator</span>
+      </button>
+      <button type="button" class="sm-app-btn" onclick="openApp('cmd')">
+        <span class="sm-app-badge"><i class="ph ph-terminal-window"></i></span><span>Command Prompt</span>
+      </button>
+      <div class="sm-letter">F</div>
+      <button type="button" class="sm-app-btn" onclick="openApp('explorer')">
+        <span class="sm-app-badge"><i class="ph ph-folder-open"></i></span><span>File Explorer</span>
+      </button>
+      <div class="sm-letter">H</div>
+      <button type="button" class="sm-app-btn" onclick="openApp('edge')">
+        <span class="sm-app-badge"><i class="ph ph-globe"></i></span><span>Hub Browser</span>
+      </button>
+      <div class="sm-letter">N</div>
+      <button type="button" class="sm-app-btn" onclick="openApp('taskmgr')">
+        <span class="sm-app-badge"><i class="ph ph-cpu"></i></span><span>NanoManager</span>
+      </button>
+      <button type="button" class="sm-app-btn" onclick="openApp('notepad')">
+        <span class="sm-app-badge"><i class="ph ph-note-pencil"></i></span><span>Notepad</span>
+      </button>
+      <div class="sm-letter">S</div>
+      <button type="button" class="sm-app-btn" onclick="openApp('settings')">
+        <span class="sm-app-badge"><i class="ph ph-gear"></i></span><span>Settings</span>
+      </button>
+    </div>
+
+    <div class="sm-tiles">
+      <div class="sm-group-title">NothingOrNo</div>
+      <div class="sm-tile-grid">
+        <button type="button" class="w10-tile wide" onclick="openApp('edge', '/index.html')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-squares-four"></i></div>
+          <span class="w10-tile-name">NothingOrNo Hub</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('edge', '/friends.html')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-users-three"></i></div>
+          <span class="w10-tile-name">Partners</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('edge', '/austintechnt.html')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-youtube-logo"></i></div>
+          <span class="w10-tile-name">AustinTechNT</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('taskmgr')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-cpu"></i></div>
+          <span class="w10-tile-name">NanoManager</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('cmd')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-terminal-window"></i></div>
+          <span class="w10-tile-name">cmd.exe</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('explorer')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-folder-open"></i></div>
+          <span class="w10-tile-name">Explorer</span>
+        </button>
+        <button type="button" class="w10-tile" onclick="openApp('settings')">
+          <div class="w10-tile-icon"><i class="ph-fill ph-gear"></i></div>
+          <span class="w10-tile-name">Settings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clock Flyout -->
+  <div class="w10-clock-flyout" id="clockFlyout">
+    <div>
+      <div style="font-family:var(--font-mono); font-size:1.75rem; font-weight:700;" id="flyoutBigClock">6:29:00 PM</div>
+      <div style="font-size:12.5px; color:#94a3b8;" id="flyoutBigDate">Monday, November 30, 2026</div>
+    </div>
+    <div class="cal-grid" id="flyoutCalGrid"></div>
+  </div>
+
+  <!-- Context Menu -->
+  <div class="w10-ctx-menu" id="ctxMenu"></div>
+
+  <!-- Windows 10 Dark Taskbar -->
+  <footer class="w10-taskbar" id="taskbar">
+    <div class="tb-left">
+      <button type="button" class="tb-start-btn" id="startBtn" title="Start" aria-label="Start">
+        <i class="ph-fill ph-windows-logo"></i>
+      </button>
+
+      <div class="tb-search-box" id="tbSearchBox" onclick="openApp('edge')">
+        <i class="ph ph-magnifying-glass"></i>
+        <span>Type here to search</span>
+      </div>
+
+      <div class="tb-tasks" id="tbTasks"></div>
+    </div>
+
+    <div class="tb-right">
+      <button type="button" class="tb-tray-icon" title="Network">
+        <i class="ph ph-desktop"></i>
+      </button>
+      <button type="button" class="tb-tray-icon" title="Speakers: 100%">
+        <i class="ph ph-speaker-high"></i>
+      </button>
+      <button type="button" class="tb-clock" id="tbClockBtn">
+        <span id="tbClockTime">6:29 PM</span>
+        <span id="tbClockDate">11/30/2026</span>
+      </button>
+      <div class="tb-peek" id="tbPeekBtn" title="Show desktop"></div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      /* =========================================================
+         LOCK & LOGON FLOW (W10-HVM)
+         ========================================================= */
+      const logonRoot = document.getElementById('logonRoot');
+      const lockCurtain = document.getElementById('lockCurtain');
+      const signinForm = document.getElementById('signinForm');
+      const passwordInput = document.getElementById('passwordInput');
+      const signinStatus = document.getElementById('signinStatus');
+
+      function revealSignIn() {
+        if (logonRoot.classList.contains('hidden')) return;
+        if (!logonRoot.classList.contains('signin-active')) {
+          logonRoot.classList.add('signin-active');
+          setTimeout(() => passwordInput.focus(), 180);
+        }
+      }
+
+      function returnToLock() {
+        signinStatus.classList.remove('visible');
+        passwordInput.value = '';
+        logonRoot.classList.remove('signin-active');
+        logonRoot.classList.remove('hidden');
+      }
+
+      lockCurtain.addEventListener('click', revealSignIn);
+      document.getElementById('lockBackBtn').addEventListener('click', returnToLock);
+      document.getElementById('startPowerBtn').addEventListener('click', () => {
+        closeMenus();
+        returnToLock();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!logonRoot.classList.contains('hidden') && !logonRoot.classList.contains('signin-active')) {
+          if (['Space', 'Enter', 'ArrowUp'].includes(e.code)) {
+            e.preventDefault();
+            revealSignIn();
+          }
+        }
+      });
+
+      signinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        signinStatus.classList.add('visible');
+        setTimeout(() => {
+          logonRoot.classList.add('hidden');
+          signinStatus.classList.remove('visible');
+          passwordInput.value = '';
+        }, 650);
+      });
+
+      /* =========================================================
+         CLOCK & CALENDAR
+         ========================================================= */
+      function updateAllClocks() {
+        const now = new Date();
+        const lockTime = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+        const lockDate = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+        const tbTime = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const tbDate = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' });
+        const fullTime = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        const fullDate = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+        document.getElementById('lockTimeDisplay').textContent = lockTime;
+        document.getElementById('lockDateDisplay').textContent = lockDate;
+        document.getElementById('tbClockTime').textContent = tbTime;
+        document.getElementById('tbClockDate').textContent = tbDate;
+        document.getElementById('flyoutBigClock').textContent = fullTime;
+        document.getElementById('flyoutBigDate').textContent = fullDate;
+      }
+
+      function buildCalendar() {
+        const grid = document.getElementById('flyoutCalGrid');
+        const now = new Date();
+        const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+        const first = new Date(y, m, 1).getDay();
+        const days = new Date(y, m + 1, 0).getDate();
+        const labels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+        let html = labels.map(l => `<div class="cal-day" style="color:#64748b;">${l}</div>`).join('');
+        for (let i = 0; i < first; i++) html += `<div class="cal-day"></div>`;
+        for (let d = 1; d <= days; d++) {
+          html += `<div class="cal-day ${d === today ? 'today' : ''}">${d}</div>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      updateAllClocks();
+      buildCalendar();
+      setInterval(updateAllClocks, 1000);
+
+      /* =========================================================
+         START MENU, CLOCK FLYOUT & CONTEXT MENUS
+         ========================================================= */
+      const startMenu = document.getElementById('startMenu');
+      const startBtn = document.getElementById('startBtn');
+      const clockFlyout = document.getElementById('clockFlyout');
+      const ctxMenu = document.getElementById('ctxMenu');
+      const snapGhost = document.getElementById('snapGhost');
+
+      function closeMenus() {
+        startMenu.classList.remove('open');
+        startBtn.classList.remove('active');
+        clockFlyout.classList.remove('open');
+        ctxMenu.classList.remove('open');
+      }
+
+      function openContextMenu(x, y, items) {
+        closeMenus();
+        ctxMenu.innerHTML = '';
+        items.forEach(item => {
+          if (item.sep) {
+            const sep = document.createElement('div');
+            sep.className = 'w10-ctx-sep';
+            ctxMenu.appendChild(sep);
+            return;
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w10-ctx-item';
+          btn.innerHTML = `<span>${item.label}</span><span style="color:#94a3b8;font-size:11px;">${item.hint || ''}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeMenus();
+            item.action();
+          });
+          ctxMenu.appendChild(btn);
+        });
+        ctxMenu.style.left = `${Math.min(x, window.innerWidth - 232)}px`;
+        ctxMenu.style.top = `${Math.min(y, window.innerHeight - Math.max(120, items.length * 30 + 12))}px`;
+        ctxMenu.classList.add('open');
+      }
+
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !startMenu.classList.contains('open');
+        closeMenus();
+        startMenu.classList.toggle('open', willOpen);
+        startBtn.classList.toggle('active', willOpen);
+      });
+
+      document.getElementById('tbClockBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !clockFlyout.classList.contains('open');
+        closeMenus();
+        clockFlyout.classList.toggle('open', willOpen);
+      });
+
+      // Desktop Right-Click Context Menu
+      document.getElementById('desktopIcons').addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.desk-icon')) return;
+        e.preventDefault();
+        const iconsEl = document.getElementById('desktopIcons');
+        openContextMenu(e.clientX, e.clientY, [
+          { label: iconsEl.classList.contains('hidden') ? 'Show desktop icons' : 'Hide desktop icons', action: () => iconsEl.classList.toggle('hidden') },
+          { sep: true },
+          { label: 'New Text Document', action: () => openApp('notepad') },
+          { label: 'Open Command Prompt', action: () => openApp('cmd') },
+          { sep: true },
+          { label: 'Personalize', action: () => openApp('settings') }
+        ]);
+      });
+
+      // Taskbar Right-Click Context Menu
+      document.getElementById('taskbar').addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.tb-task-item')) return;
+        e.preventDefault();
+        const sb = document.getElementById('tbSearchBox');
+        openContextMenu(e.clientX, e.clientY, [
+          { label: sb.classList.contains('hidden') ? 'Show search box' : 'Hide search box', action: () => sb.classList.toggle('hidden') },
+          { sep: true },
+          { label: 'Cascade windows', action: cascadeWindows },
+          { label: 'Show windows side by side', action: tileWindows },
+          { label: 'Show the desktop', action: minimizeAll },
+          { sep: true },
+          { label: 'NanoManager', action: () => openApp('taskmgr') },
+          { label: 'Taskbar settings', action: () => openApp('settings') }
+        ]);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#startMenu') && !e.target.closest('#startBtn')) {
+          startMenu.classList.remove('open');
+          startBtn.classList.remove('active');
+        }
+        if (!e.target.closest('#clockFlyout') && !e.target.closest('#tbClockBtn')) {
+          clockFlyout.classList.remove('open');
+        }
+        if (!e.target.closest('#ctxMenu')) {
+          ctxMenu.classList.remove('open');
+        }
+        if (!e.target.closest('.desk-icon')) {
+          document.querySelectorAll('.desk-icon.selected').forEach(el => el.classList.remove('selected'));
+        }
+      });
+
+      document.querySelectorAll('.desk-icon').forEach(icon => {
+        icon.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.desk-icon.selected').forEach(el => el.classList.remove('selected'));
+          icon.classList.add('selected');
+        });
+        icon.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          openApp(icon.dataset.app);
+        });
+      });
+
+      /* =========================================================
+         WINDOW MANAGER
+         ========================================================= */
+      const windowsContainer = document.getElementById('windowsContainer');
+      const tbTasks = document.getElementById('tbTasks');
+      const wins = new Map();
+      let zTop = 20;
+      let winIdCounter = 0;
+
+      function focusWin(id) {
+        const w = wins.get(id);
+        if (!w) return;
+        w.el.classList.remove('minimized');
+        w.el.style.zIndex = ++zTop;
+        wins.forEach(item => item.el.classList.remove('focused'));
+        w.el.classList.add('focused');
+        renderTaskbarTasks();
+      }
+
+      function closeWin(id) {
+        const w = wins.get(id);
+        if (!w) return;
+        if (w.cleanup) w.cleanup();
+        w.el.remove();
+        wins.delete(id);
+        renderTaskbarTasks();
+      }
+
+      function toggleMin(id) {
+        const w = wins.get(id);
+        if (!w) return;
+        const min = !w.el.classList.contains('minimized');
+        w.el.classList.toggle('minimized', min);
+        if (!min) focusWin(id);
+        else {
+          w.el.classList.remove('focused');
+          renderTaskbarTasks();
+        }
+      }
+
+      function toggleMax(id) {
+        const w = wins.get(id);
+        if (!w) return;
+        w.el.classList.toggle('maximized');
+        focusWin(id);
+      }
+
+      function snapWin(id, side) {
+        const w = wins.get(id);
+        if (!w) return;
+        w.el.classList.remove('minimized', 'maximized');
+        const h = window.innerHeight - 40;
+        const half = Math.floor(window.innerWidth / 2);
+        w.el.style.top = '0px';
+        w.el.style.height = `${h}px`;
+        w.el.style.left = side === 'left' ? '0px' : `${half}px`;
+        w.el.style.width = `${half}px`;
+        focusWin(id);
+      }
+
+      function minimizeAll() {
+        wins.forEach(w => w.el.classList.add('minimized'));
+        renderTaskbarTasks();
+      }
+
+      function cascadeWindows() {
+        let i = 0;
+        wins.forEach(w => {
+          w.el.classList.remove('minimized', 'maximized');
+          w.el.style.left = `${36 + i * 28}px`;
+          w.el.style.top = `${24 + i * 28}px`;
+          i++;
+        });
+        renderTaskbarTasks();
+      }
+
+      function tileWindows() {
+        const visible = [...wins.values()].filter(w => !w.el.classList.contains('minimized'));
+        if (!visible.length) return;
+        const cols = Math.ceil(Math.sqrt(visible.length));
+        const rows = Math.ceil(visible.length / cols);
+        const cellW = Math.floor(window.innerWidth / cols);
+        const cellH = Math.floor((window.innerHeight - 40) / rows);
+        visible.forEach((w, idx) => {
+          const r = Math.floor(idx / cols), c = idx % cols;
+          w.el.classList.remove('maximized');
+          w.el.style.left = `${c * cellW}px`;
+          w.el.style.top = `${r * cellH}px`;
+          w.el.style.width = `${cellW}px`;
+          w.el.style.height = `${cellH}px`;
+        });
+      }
+
+      document.getElementById('tbPeekBtn').addEventListener('click', () => {
+        const allMin = [...wins.values()].every(w => w.el.classList.contains('minimized'));
+        wins.forEach(w => w.el.classList.toggle('minimized', !allMin));
+        renderTaskbarTasks();
+      });
+
+      function renderTaskbarTasks() {
+        tbTasks.innerHTML = '';
+        wins.forEach((w, id) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = w.el.classList.contains('focused') && !w.el.classList.contains('minimized');
+          btn.className = 'tb-task-item' + (active ? ' focused' : '');
+          btn.innerHTML = `<i class="${w.icon}"></i><span>${w.title}</span>`;
+          btn.addEventListener('click', () => active ? toggleMin(id) : focusWin(id));
+          btn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openContextMenu(e.clientX, e.clientY, [
+              { label: 'Restore', action: () => focusWin(id) },
+              { label: 'Minimize', action: () => toggleMin(id) },
+              { label: 'Maximize', action: () => toggleMax(id) },
+              { sep: true },
+              { label: 'Snap Left', action: () => snapWin(id, 'left') },
+              { label: 'Snap Right', action: () => snapWin(id, 'right') },
+              { sep: true },
+              { label: 'Close window', action: () => closeWin(id) }
+            ]);
+          });
+          tbTasks.appendChild(btn);
+        });
+      }
+
+      function wireWindowControls(winEl, id) {
+        const bar = winEl.querySelector('.w10-titlebar');
+        let drag = false, ox = 0, oy = 0, snapSide = null;
+
+        bar.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.w10-cap-btn') || winEl.classList.contains('maximized')) return;
+          drag = true;
+          document.body.classList.add('dragging');
+          const r = winEl.getBoundingClientRect();
+          ox = e.clientX - r.left;
+          oy = e.clientY - r.top;
+          bar.setPointerCapture(e.pointerId);
+        });
+
+        bar.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const left = Math.max(-winEl.offsetWidth + 90, Math.min(window.innerWidth - 90, e.clientX - ox));
+          const top = Math.max(0, Math.min(window.innerHeight - 70, e.clientY - oy));
+          winEl.style.left = `${left}px`;
+          winEl.style.top = `${top}px`;
+
+          const h = window.innerHeight - 40;
+          const half = Math.floor(window.innerWidth / 2);
+          if (e.clientX <= 8) {
+            snapSide = 'left';
+            snapGhost.style.display = 'block';
+            snapGhost.style.left = '0px';
+            snapGhost.style.top = '0px';
+            snapGhost.style.width = `${half}px`;
+            snapGhost.style.height = `${h}px`;
+          } else if (e.clientX >= window.innerWidth - 8) {
+            snapSide = 'right';
+            snapGhost.style.display = 'block';
+            snapGhost.style.left = `${half}px`;
+            snapGhost.style.top = '0px';
+            snapGhost.style.width = `${half}px`;
+            snapGhost.style.height = `${h}px`;
+          } else {
+            snapSide = null;
+            snapGhost.style.display = 'none';
+          }
+        });
+
+        const endDrag = () => {
+          if (!drag) return;
+          drag = false;
+          document.body.classList.remove('dragging');
+          snapGhost.style.display = 'none';
+          if (snapSide) snapWin(id, snapSide);
+        };
+        bar.addEventListener('pointerup', endDrag);
+        bar.addEventListener('pointercancel', endDrag);
+
+        winEl.querySelectorAll('.resize-edge').forEach(edge => {
+          let res = false, sx = 0, sy = 0, sw = 0, sh = 0;
+          const dir = edge.dataset.dir;
+          edge.addEventListener('pointerdown', (e) => {
+            if (winEl.classList.contains('maximized')) return;
+            e.stopPropagation();
+            res = true;
+            sx = e.clientX; sy = e.clientY;
+            sw = winEl.offsetWidth; sh = winEl.offsetHeight;
+            edge.setPointerCapture(e.pointerId);
+          });
+          edge.addEventListener('pointermove', (e) => {
+            if (!res) return;
+            if (dir.includes('e')) winEl.style.width = `${Math.max(340, sw + (e.clientX - sx))}px`;
+            if (dir.includes('s')) winEl.style.height = `${Math.max(220, sh + (e.clientY - sy))}px`;
+          });
+          const endRes = () => { res = false; };
+          edge.addEventListener('pointerup', endRes);
+          edge.addEventListener('pointercancel', endRes);
+        });
+      }
+
+      function createWin({ title, icon, width, height, left, top, render, cleanup }) {
+        const id = `w_${++winIdCounter}`;
+        const el = document.createElement('div');
+        el.className = 'w10-window';
+        el.style.width = `${Math.min(width, window.innerWidth - 20)}px`;
+        el.style.height = `${Math.min(height, window.innerHeight - 60)}px`;
+        el.style.left = `${Math.max(10, left)}px`;
+        el.style.top = `${Math.max(10, top)}px`;
+
+        el.innerHTML = `
+          <div class="w10-titlebar">
+            <div class="w10-title-info"><i class="${icon}"></i><span>${title}</span></div>
+            <div class="w10-caption-btns">
+              <button type="button" class="w10-cap-btn min" title="Minimize"><i class="ph ph-minus"></i></button>
+              <button type="button" class="w10-cap-btn max" title="Maximize"><i class="ph ph-square"></i></button>
+              <button type="button" class="w10-cap-btn close" title="Close"><i class="ph ph-x"></i></button>
+            </div>
+          </div>
+          <div class="w10-content"></div>
+          <div class="resize-edge resize-e" data-dir="e"></div>
+          <div class="resize-edge resize-s" data-dir="s"></div>
+          <div class="resize-edge resize-se" data-dir="se"></div>
+        `;
+
+        render(el.querySelector('.w10-content'));
+
+        el.addEventListener('pointerdown', () => focusWin(id));
+        el.querySelector('.w10-titlebar').addEventListener('dblclick', (e) => {
+          if (!e.target.closest('.w10-cap-btn')) toggleMax(id);
+        });
+        el.querySelector('.min').addEventListener('click', (e) => { e.stopPropagation(); toggleMin(id); });
+        el.querySelector('.max').addEventListener('click', (e) => { e.stopPropagation(); toggleMax(id); });
+        el.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeWin(id); });
+
+        wireWindowControls(el, id);
+        windowsContainer.appendChild(el);
+        wins.set(id, { id, title, icon, el, cleanup });
+        focusWin(id);
+      }
+
+      /* =========================================================
+         APPLICATIONS
+         ========================================================= */
+      function openApp(name, arg = null) {
+        closeMenus();
+        const off = (wins.size % 6) * 26;
+
+        if (name === 'explorer') {
+          createWin({
+            title: 'File Explorer',
+            icon: 'ph-fill ph-folder-open',
+            width: 680,
+            height: 430,
+            left: 84 + off,
+            top: 48 + off,
+            render: (body) => {
+              const dirs = {
+                thispc: {
+                  path: 'This PC > Local Disk (C:) > Users > W10-HVM',
+                  files: [
+                    { name: 'Desktop', icon: 'ph-fill ph-folder', go: 'desktop' },
+                    { name: 'Documents', icon: 'ph-fill ph-folder', go: 'docs' },
+                    { name: 'NothingOrNo Hub', icon: 'ph-fill ph-globe', url: '/index.html' },
+                    { name: 'Partners', icon: 'ph-fill ph-users-three', url: '/friends.html' }
+                  ]
+                },
+                desktop: {
+                  path: 'This PC > Desktop',
+                  files: [
+                    { name: 'Hub Browser', icon: 'ph-fill ph-globe', app: 'edge' },
+                    { name: 'NanoManager', icon: 'ph-fill ph-cpu', app: 'taskmgr' },
+                    { name: 'Command Prompt', icon: 'ph-fill ph-terminal-window', app: 'cmd' },
+                    { name: 'Notepad', icon: 'ph-fill ph-note-pencil', app: 'notepad' }
+                  ]
+                },
+                docs: {
+                  path: 'This PC > Documents',
+                  files: [
+                    { name: 'notes.txt', icon: 'ph-fill ph-note-pencil', app: 'notepad' },
+                    { name: 'AustinTechNT.url', icon: 'ph-fill ph-youtube-logo', url: '/austintechnt.html' }
+                  ]
+                }
+              };
+
+              body.innerHTML = `
+                <div class="exp-ribbon">
+                  <button type="button" class="win-btn" id="expUp"><i class="ph-bold ph-arrow-up"></i></button>
+                  <div class="exp-addr" id="expAddr"></div>
+                </div>
+                <div class="exp-body">
+                  <div class="exp-nav">
+                    <button type="button" class="exp-nav-btn active" data-dir="thispc"><i class="ph ph-desktop"></i> This PC</button>
+                    <button type="button" class="exp-nav-btn" data-dir="desktop"><i class="ph ph-folder"></i> Desktop</button>
+                    <button type="button" class="exp-nav-btn" data-dir="docs"><i class="ph ph-file-text"></i> Documents</button>
+                  </div>
+                  <div class="exp-files" id="expFiles"></div>
+                </div>
+              `;
+
+              const addr = body.querySelector('#expAddr');
+              const filesBox = body.querySelector('#expFiles');
+
+              function loadDir(key) {
+                const d = dirs[key] || dirs.thispc;
+                addr.textContent = d.path;
+                filesBox.innerHTML = d.files.map((f, i) => `
+                  <div class="exp-item" data-i="${i}">
+                    <i class="${f.icon}"></i>
+                    <div>${f.name}</div>
+                  </div>
+                `).join('');
+                filesBox.querySelectorAll('.exp-item').forEach(el => {
+                  el.addEventListener('dblclick', () => {
+                    const f = d.files[Number(el.dataset.i)];
+                    if (f.go) loadDir(f.go);
+                    else if (f.url) openApp('edge', f.url);
+                    else if (f.app) openApp(f.app);
+                  });
+                });
+              }
+
+              body.querySelectorAll('.exp-nav-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                  body.querySelectorAll('.exp-nav-btn').forEach(x => x.classList.remove('active'));
+                  b.classList.add('active');
+                  loadDir(b.dataset.dir);
+                });
+              });
+              body.querySelector('#expUp').addEventListener('click', () => loadDir('thispc'));
+              loadDir('thispc');
+            }
+          });
+        }
+
+        if (name === 'taskmgr') {
+          let iv = null;
+          createWin({
+            title: 'NanoManager',
+            icon: 'ph-fill ph-cpu',
+            width: 560,
+            height: 410,
+            left: 140 + off,
+            top: 64 + off,
+            render: (body) => {
+              const procs = [
+                { name: 'Windows Explorer', cpu: '1.2%', mem: '48.4 MB' },
+                { name: 'Desktop Window Manager', cpu: '0.8%', mem: '34.1 MB' },
+                { name: 'Hub Browser', cpu: '3.4%', mem: '112.0 MB' },
+                { name: 'Runtime Broker', cpu: '0.2%', mem: '16.8 MB' }
+              ];
+
+              body.innerHTML = `
+                <div class="tm-tabs">
+                  <button type="button" class="tm-tab active" data-t="procs">Processes</button>
+                  <button type="button" class="tm-tab" data-t="perf">Performance</button>
+                </div>
+                <div id="tmView" style="flex:1; overflow:auto;"></div>
+              `;
+
+              const view = body.querySelector('#tmView');
+              let currentTab = 'procs';
+
+              function draw() {
+                if (currentTab === 'procs') {
+                  view.innerHTML = `
+                    <table class="tm-table">
+                      <thead><tr><th>Name</th><th>CPU</th><th>Memory</th><th></th></tr></thead>
+                      <tbody>
+                        ${procs.map((p, i) => `
+                          <tr>
+                            <td>${p.name}</td>
+                            <td>${p.cpu}</td>
+                            <td>${p.mem}</td>
+                            <td><button type="button" class="win-btn" data-end="${i}">End task</button></td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  `;
+                  view.querySelectorAll('[data-end]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                      procs.splice(Number(btn.dataset.end), 1);
+                      draw();
+                    });
+                  });
+                } else {
+                  const cpu = Math.floor(8 + Math.random() * 24);
+                  const ram = Math.floor(38 + Math.random() * 14);
+                  view.innerHTML = `
+                    <div style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+                      <div class="set-card"><span>CPU Utilization (W10-HVM)</span><strong>${cpu}%</strong></div>
+                      <div class="set-card"><span>Memory (4.0 GB Virtual)</span><strong>${ram}%</strong></div>
+                      <div class="set-card"><span>User Session</span><strong>W10-HVM</strong></div>
+                    </div>
+                  `;
+                }
+              }
+
+              body.querySelectorAll('.tm-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                  body.querySelectorAll('.tm-tab').forEach(t => t.classList.remove('active'));
+                  tab.classList.add('active');
+                  currentTab = tab.dataset.t;
+                  draw();
+                });
+              });
+
+              draw();
+              iv = setInterval(() => { if (currentTab === 'perf') draw(); }, 1200);
+            },
+            cleanup: () => clearInterval(iv)
+          });
+        }
+
+        if (name === 'cmd') {
+          createWin({
+            title: 'Command Prompt',
+            icon: 'ph-fill ph-terminal-window',
+            width: 600,
+            height: 360,
+            left: 110 + off,
+            top: 72 + off,
+            render: (body) => {
+              body.innerHTML = `
+                <div class="cmd-box" id="cmdBox">
+                  <div>Microsoft Windows [Version 10.0.19045.nothingorno]</div>
+                  <div>Type 'help' to list available commands.</div>
+                  <div style="margin-bottom:8px;"></div>
+                  <div class="cmd-row" id="cmdLine">
+                    <span>C:\\Users\\W10-HVM&gt;</span>
+                    <input type="text" class="cmd-in" spellcheck="false" autocomplete="off" />
+                  </div>
+                </div>
+              `;
+              const box = body.querySelector('#cmdBox');
+              const line = body.querySelector('#cmdLine');
+              const input = body.querySelector('.cmd-in');
+
+              function out(txt) {
+                const d = document.createElement('div');
+                d.textContent = txt;
+                box.insertBefore(d, line);
+                box.scrollTop = box.scrollHeight;
+              }
+
+              input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                  const val = input.value.trim();
+                  input.value = '';
+                  out(`C:\\Users\\W10-HVM> ${val}`);
+                  if (!val) return;
+                  const [cmd, a] = val.toLowerCase().split(/\s+/);
+                  if (cmd === 'help') out('Commands: help, cls, whoami, ver, dir, lock, start <explorer|edge|notepad|calc|settings|taskmgr>');
+                  else if (cmd === 'cls') [...box.children].forEach(c => { if (c !== line) c.remove(); });
+                  else if (cmd === 'whoami') out('w10-hvm\\w10-hvm');
+                  else if (cmd === 'ver') out('NothingOrNo Windows 10 [Build 19045]');
+                  else if (cmd === 'dir') out('Desktop   Documents   Downloads   Pictures');
+                  else if (cmd === 'lock') returnToLock();
+                  else if (cmd === 'start' && a) openApp(a);
+                  else out(`'${cmd}' is not recognized as an internal or external command.`);
+                }
+              });
+
+              box.addEventListener('click', () => input.focus());
+              setTimeout(() => input.focus(), 30);
+            }
+          });
+        }
+
+        if (name === 'notepad') {
+          createWin({
+            title: 'Untitled - Notepad',
+            icon: 'ph-fill ph-note-pencil',
+            width: 520,
+            height: 360,
+            left: 155 + off,
+            top: 86 + off,
+            render: (body) => {
+              body.innerHTML = `
+                <div class="np-menu">
+                  <span>UTF-8 • Windows (CRLF)</span>
+                  <button type="button" class="win-btn" id="npClear">Clear</button>
+                </div>
+                <textarea class="np-area" id="npText"></textarea>
+              `;
+              const ta = body.querySelector('#npText');
+              ta.value = localStorage.getItem('w10_hvm_notepad') || '';
+              ta.addEventListener('input', () => localStorage.setItem('w10_hvm_notepad', ta.value));
+              body.querySelector('#npClear').addEventListener('click', () => {
+                ta.value = '';
+                localStorage.setItem('w10_hvm_notepad', '');
+              });
+            }
+          });
+        }
+
+        if (name === 'edge') {
+          const url = arg || '/index.html';
+          createWin({
+            title: 'Hub Browser',
+            icon: 'ph-fill ph-globe',
+            width: 760,
+            height: 480,
+            left: 96 + off,
+            top: 42 + off,
+            render: (body) => {
+              body.innerHTML = `
+                <div class="exp-ribbon">
+                  <button type="button" class="win-btn" data-u="/index.html">Hub</button>
+                  <button type="button" class="win-btn" data-u="/friends.html">Partners</button>
+                  <button type="button" class="win-btn" data-u="/austintechnt.html">AustinTechNT</button>
+                  <input type="text" class="exp-addr" id="edgeUrl" value="${url}" />
+                  <button type="button" class="win-btn accent" id="edgeGo">Go</button>
+                </div>
+                <iframe src="${url}" style="flex:1;width:100%;border:none;background:#070709;"></iframe>
+              `;
+              const frame = body.querySelector('iframe');
+              const inp = body.querySelector('#edgeUrl');
+              const go = (u) => { inp.value = u; frame.src = u; };
+              body.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => go(b.dataset.u)));
+              body.querySelector('#edgeGo').addEventListener('click', () => go(inp.value.trim() || '/index.html'));
+              inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(inp.value.trim() || '/index.html'); });
+            }
+          });
+        }
+
+        if (name === 'settings') {
+          createWin({
+            title: 'Settings',
+            icon: 'ph-fill ph-gear',
+            width: 620,
+            height: 410,
+            left: 120 + off,
+            top: 58 + off,
+            render: (body) => {
+              const wp = document.getElementById('desktopWallpaper');
+              body.innerHTML = `
+                <div class="set-wrap">
+                  <div class="set-side">
+                    <button type="button" class="set-side-btn active"><i class="ph ph-paint-brush"></i> Personalization</button>
+                    <button type="button" class="set-side-btn" onclick="returnToLock()"><i class="ph ph-lock-key"></i> Lock Session</button>
+                  </div>
+                  <div class="set-main">
+                    <div style="font-size:17px; font-weight:600;">Personalization</div>
+                    <div class="set-card">
+                      <span>Desktop Wallpaper</span>
+                      <div style="display:flex; gap:6px;">
+                        <button type="button" class="win-btn" data-wp="hero">Monochrome Prism</button>
+                        <button type="button" class="win-btn" data-wp="obsidian">Obsidian</button>
+                        <button type="button" class="win-btn" data-wp="horizon">Dark Horizon</button>
+                      </div>
+                    </div>
+                    <div class="set-card">
+                      <span>Account</span>
+                      <strong>W10-HVM (Local Account)</strong>
+                    </div>
+                  </div>
+                </div>
+              `;
+              body.querySelectorAll('[data-wp]').forEach(btn => {
+                btn.addEventListener('click', () => { wp.dataset.theme = btn.dataset.wp; });
+              });
+            }
+          });
+        }
+
+        if (name === 'calc') {
+          createWin({
+            title: 'Calculator',
+            icon: 'ph-fill ph-calculator',
+            width: 320,
+            height: 380,
+            left: 190 + off,
+            top: 84 + off,
+            render: (body) => {
+              body.innerHTML = `
+                <div style="padding:12px; display:flex; flex-direction:column; gap:8px; height:100%;">
+                  <div id="cOut" style="padding:14px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.1); text-align:right; font-family:var(--font-mono); font-size:22px; font-weight:700;">0</div>
+                  <div style="flex:1; display:grid; grid-template-columns:repeat(4,1fr); gap:4px;">
+                    ${['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','='].map(k =>
+                      `<button type="button" class="win-btn ${k==='='?'accent':''}" style="${k==='0'?'grid-column:span 2;':''}justify-content:center;font-family:var(--font-mono);font-size:14px;" data-k="${k}">${k}</button>`
+                    ).join('')}
+                  </div>
+                </div>
+              `;
+              const out = body.querySelector('#cOut');
+              let exp = '';
+              body.querySelectorAll('[data-k]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const k = btn.dataset.k;
+                  if (k === 'C') { exp = ''; out.textContent = '0'; }
+                  else if (k === '=') {
+                    try {
+                      if (!/^[0-9+\-*/().\s]+$/.test(exp)) throw 0;
+                      exp = String(Function(`"use strict";return(${exp})`)());
+                      out.textContent = exp;
+                    } catch { exp = ''; out.textContent = 'Error'; }
+                  } else { exp += k; out.textContent = exp; }
+                });
+              });
+            }
+          });
+        }
+      }
+
+      window.openApp = openApp;
+      window.returnToLock = returnToLock;
+    })();
+  </script>
+</body>
+</html>
