@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rawf3 — NothingOrNo</title>
+
+  <!-- Web Icon / Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+
+  <!-- Montserrat, JetBrains Mono & Phosphor Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      color: #e3e2e6;
+      background-color: #070709;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Technical Grid Overlay */
+    .bg-grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Floating Background Rounded Tiles */
+    .bg-cubes-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-cube {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(7, 7, 9, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.34);
+      animation: floatCube 12s infinite ease-in-out;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      user-select: none;
+    }
+
+    .bg-cube:nth-child(1)  { top: 5%;   left: 4%;  animation-delay: 0s; }
+    .bg-cube:nth-child(2)  { top: 25%;  left: 12%; animation-delay: -2s; }
+    .bg-cube:nth-child(3)  { top: 50%;  left: 3%;  animation-delay: -4s; }
+    .bg-cube:nth-child(4)  { top: 75%;  left: 10%; animation-delay: -6s; }
+    .bg-cube:nth-child(5)  { top: 8%;   right: 5%; animation-delay: -1s; }
+    .bg-cube:nth-child(6)  { top: 30%;  right: 14%; animation-delay: -3s; }
+    .bg-cube:nth-child(7)  { top: 55%;  right: 6%; animation-delay: -5s; }
+    .bg-cube:nth-child(8)  { top: 80%;  right: 12%; animation-delay: -7s; }
+    .bg-cube:nth-child(9)  { top: 15%;  left: 80%; animation-delay: -8s; font-size: 1.1rem; color: rgba(255, 255, 255, 0.44); }
+    .bg-cube:nth-child(10) { top: 68%;  left: 82%; animation-delay: -9s; }
+    .bg-cube:nth-child(11) { top: 40%;  left: 6%;  animation-delay: -2.5s; }
+    .bg-cube:nth-child(12) { top: 88%;  left: 45%; animation-delay: -4.5s; }
+
+    @keyframes floatCube {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-20px) scale(1.04); }
+    }
+
+    /* Liquid Glass Rounded Rectangle Topbar */
+    .navbar {
+      width: 100%;
+      max-width: calc(100vw - 32px);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 14px 28px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.4),
+        0 12px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .btn-topbar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      font-size: 20px;
+    }
+
+    .btn-topbar-icon:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* MAIN LAYOUT */
+    .main-layout {
+      display: flex;
+      width: 100%;
+      max-width: calc(100vw - 32px);
+      gap: 32px;
+      position: relative;
+      z-index: 10;
+      align-items: flex-start;
+    }
+
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.15),
+        0 16px 50px rgba(0, 0, 0, 0.6);
+      position: sticky;
+      top: 24px;
+    }
+
+    .sidebar-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 16px;
+      border-radius: 14px;
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-link i {
+      font-size: 18px;
+    }
+
+    .sidebar-link:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      transform: translateX(4px);
+    }
+
+    .sidebar-link.active-accent {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+
+    .center-content {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Liquid Glass Surface Card */
+    .surface-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.4),
+        0 16px 50px rgba(0, 0, 0, 0.7);
+      width: 100%;
+    }
+
+    .engine-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .engine-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .engine-icon-wrapper {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .engine-icon {
+      font-size: 30px;
+      color: #ffffff;
+    }
+
+    .engine-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.6px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #ffffff;
+      color: #070709;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background-color: #e2e8f0;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .description_text {
+      background-color: rgba(20, 20, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 24px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      font-weight: 500;
+    }
+
+    .description_text h3 {
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-box {
+      background-color: rgba(20, 20, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .meta-sub {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Changelog Section */
+    .changelog-card {
+      background-color: rgba(20, 20, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .changelog-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .changelog-heading h3 {
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .release-entry {
+      padding-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .release-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .release-version {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .release-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    .release-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 4px;
+    }
+
+    .release-list li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .release-list li::before {
+      content: "•";
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ffffff;
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 950px;
+      margin-top: 36px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 500;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-discord {
+      background: rgba(88, 101, 242, 0.15);
+      border: 1px solid rgba(88, 101, 242, 0.4);
+      color: #8ea1e1;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-discord:hover {
+      background: #5865f2;
+      color: #ffffff;
+      border-color: #5865f2;
+      box-shadow: 0 0 16px rgba(88, 101, 242, 0.4);
+    }
+
+    /* Liquid Glass Mobile Pill Nav Bar & Filled Active Icons */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px 10px;
+        padding-bottom: 96px !important;
+      }
+      .navbar {
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 20px;
+      }
+      .main-layout {
+        flex-direction: column;
+        max-width: 100%;
+      }
+      .sidebar {
+        display: none !important;
+      }
+      .center-content {
+        width: 100%;
+      }
+      .surface-card {
+        padding: 20px 16px;
+        border-radius: 20px;
+      }
+      .engine-title {
+        font-size: 1.4rem;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 32px);
+        max-width: 420px;
+        height: 62px;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(32px) saturate(200%);
+        -webkit-backdrop-filter: blur(32px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.25),
+          0 12px 40px rgba(0, 0, 0, 0.85);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+        padding: 0 8px;
+      }
+      .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        flex: 1;
+        height: 100%;
+        transition: color 0.15s ease;
+        border-radius: 9999px;
+      }
+      .mobile-nav-item i {
+        font-size: 22px;
+      }
+      .mobile-nav-item.active {
+        color: #ffffff;
+      }
+      .mobile-nav-item:hover {
+        color: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Technical Grid Background Overlay -->
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Background Rounded Tiles Wallpaper -->
+  <div class="bg-cubes-container">
+    <div class="bg-cube">Nothing</div>
+    <div class="bg-cube">OrNo</div>
+    <div class="bg-cube">Studio</div>
+    <div class="bg-cube">Crew</div>
+    <div class="bg-cube">rawf3</div>
+    <div class="bg-cube">.exe</div>
+    <div class="bg-cube">D2D</div>
+    <div class="bg-cube">VSync</div>
+    <div class="bg-cube">:3</div>
+    <div class="bg-cube">XML</div>
+    <div class="bg-cube">Win32</div>
+    <div class="bg-cube">F3</div>
+  </div>
+
+  <!-- Rounded Rectangle Liquid Glass Topbar -->
+  <nav class="navbar">
+    <div class="brand-section">
+      <a href="index.html" class="brand-title">NothingOrNo</a>
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html" class="btn-topbar-icon" title="Home Hub">
+        <i class="ph ph-house"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main-layout">
+
+    <!-- Left Sidebar / Explorer (Hidden Automatically on Mobile) -->
+    <aside class="sidebar">
+      <div class="sidebar-title">
+        <i class="ph ph-folder-open" style="font-size: 20px;"></i>
+        All Projects
+      </div>
+      <div id="sidebarProductsList" style="display:flex; flex-direction:column; gap:12px;">
+        <a href="zeromodel.html" class="sidebar-link">
+          <i class="ph ph-cube"></i> ZeroModel Studio
+        </a>
+        <a href="launcher.html" class="sidebar-link">
+          <i class="ph ph-rocket-launch"></i> Launcher
+        </a>
+        <a href="nanomanager.html" class="sidebar-link">
+          <i class="ph ph-terminal-window"></i> NanoManager
+        </a>
+        <a href="substratefx.html" class="sidebar-link">
+          <i class="ph ph-sliders"></i> SubstrateFX Engine
+        </a>
+        <a href="matrix.html" class="sidebar-link">
+          <i class="ph ph-brackets-curly"></i> MatriX
+        </a>
+        <a href="rawf3.html" class="sidebar-link active-accent">
+          <i class="ph-fill ph-gauge" style="color: #ffffff;"></i> rawf3
+        </a>
+      </div>
+
+      <!-- Explorer Legal / Policy Section -->
+      <div style="margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">LEGAL & POLICIES</div>
+        <a href="privacy.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
+          <i class="ph ph-shield-check"></i> Privacy Policy
+        </a>
+        <a href="tos.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
+          <i class="ph ph-file-text"></i> Terms of Service
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Content -->
+    <div class="center-content">
+      <section class="surface-card">
+
+        <div class="engine-header">
+          <div class="engine-header-left">
+            <div class="engine-icon-wrapper">
+              <i class="ph-fill ph-gauge engine-icon"></i>
+            </div>
+            <div>
+              <h1 class="engine-title">rawf3</h1>
+              <div style="font-size: 0.82rem; color: #e2e8f0; font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-top: 2px;">
+                MINECRAFT F3-STYLE OVERLAY FOR WINDOWS // RAWF3.EXE
+              </div>
+            </div>
+          </div>
+
+          <a href="downloads/rawf3.exe" download="rawf3.exe" class="btn-download" id="downloadRawf3Btn">
+            <i class="ph-bold ph-download-simple" style="font-size: 18px;"></i>
+            <span>Download rawf3.exe</span>
+          </a>
+        </div>
+
+        <!-- Description Text Box -->
+        <div class="description_text">
+          <h3>
+            <i class="ph ph-sparkle" style="font-size: 20px; color: #ffffff;"></i>
+            Windows Debug &amp; Telemetry Overlay
+          </h3>
+          <p>
+            <code>rawf3.exe</code> brings a Minecraft F3-inspired debug and telemetry workspace to Windows, with Direct2D VSync pacing, adjustable poll intervals (250 / 500 / 1000 ms), overlay opacity presets (75% / 90% / 100%), and automatic settings saved to <code>Documents\rawf3_settings.xml</code>.
+          </p>
+        </div>
+
+        <!-- Quick Specs / Info -->
+        <div class="meta-grid">
+          <div class="meta-box">
+            <div class="meta-label">Executable</div>
+            <div class="meta-value">rawf3.exe</div>
+            <div class="meta-sub">Windows Desktop Binary</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Frame Pacing</div>
+            <div class="meta-value">Direct2D + VSync</div>
+            <div class="meta-sub">Poll rate: 250 / 500 / 1000 ms</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Config Path</div>
+            <div class="meta-value">rawf3_settings.xml</div>
+            <div class="meta-sub">Saved in Documents</div>
+          </div>
+        </div>
+
+        <!-- Changelogs -->
+        <div class="changelog-card" id="changelogs">
+          <div class="changelog-heading">
+            <h3>
+              <i class="ph ph-list-checks" style="font-size: 20px; color: #ffffff;"></i>
+              Changelogs
+            </h3>
+          </div>
+
+          <div class="release-entry">
+            <div class="release-top">
+              <span class="release-version">V1 // rawf3.exe</span>
+              <span class="release-date">Initial Release</span>
+            </div>
+            <ul class="release-list">
+              <li>Added <code>NothingOrNo // rawf3 settings</code> workspace with <code>General</code>, <code>Cards</code>, <code>Custom</code>, <code>Themes</code>, <code>Startup</code>, and <code>NothingOrNo Hub</code> navigation.</li>
+              <li>Added Direct2D Vertical Sync (VSync) toggle, telemetry poll rate cycling (250 / 500 / 1000 ms), and overlay opacity cycling (75% / 90% / 100%).</li>
+              <li>Added automatic persistence and manual save support for <code>Documents\rawf3_settings.xml</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Liquid Glass Mobile Pill Nav Bar -->
+  <nav class="mobile-bottom-bar">
+    <a href="index.html" class="mobile-nav-item">
+      <i class="ph ph-squares-four"></i>
+      Dashboard
+    </a>
+    <a href="rawf3.html" class="mobile-nav-item active">
+      <i class="ph-fill ph-gauge"></i>
+      rawf3
+    </a>
+    <a href="matrix.html" class="mobile-nav-item">
+      <i class="ph ph-brackets-curly"></i>
+      MatriX
+    </a>
+    <a href="zeromodel.html" class="mobile-nav-item">
+      <i class="ph ph-cube"></i>
+      ZeroModel
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <div>NothingOrNo Studio • Independent Asset Showcase</div>
+    <a href="https://discord.gg/FNsQymaUWv" target="_blank" class="btn-discord">
+      <i class="ph ph-discord-logo" style="font-size: 18px;"></i> Join Discord Community
+    </a>
+  </footer>
+</body>
+</html>
