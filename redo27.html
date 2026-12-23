@@ -1,1 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDO/27 — NothingOrNo Labs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            electric: '#1759ff',
+            void: '#0c0c0c',
+            ink: '#0a0a0a',
+            offwhite: '#f4f4f6',
+          },
+          fontFamily: {
+            sans: ['"Inter Tight"', 'sans-serif'],
+            pixel: ['"Silkscreen"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-electric: #1759ff;
+      --bg-void: #0c0c0c;
+      --ink: #0a0a0a;
+      --offwhite: #f4f4f6;
+      --motion-duration: 0.22s;
+    }
 
+    body.motion-off *,
+    body.motion-off *::before,
+    body.motion-off *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      font-family: 'Inter Tight', sans-serif;
+      background-color: var(--bg-void);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Crisp bitmap SVG rendering */
+    svg.bitmap-wordmark {
+      display: block;
+      width: 100%;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+
+    /* Interactive cell hover */
+    .module-cell {
+      transition: transform var(--motion-duration) cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color var(--motion-duration) ease,
+                  border-color var(--motion-duration) ease;
+    }
+
+    .module-cell:hover {
+      transform: translateY(-3px) scale(1.06);
+      z-index: 10;
+    }
+
+    /* Subtle pulse for live indicator when motion is on */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .live-dot {
+      animation: softPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(16px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0);
+    }
+
+    /* Tooltip */
+    #cell-tooltip {
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ink selection:text-electric">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full bg-electric/95 backdrop-blur-sm border-b border-ink/15">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <!-- Left: Pixel/bitmap wordmark -->
+      <a href="#top" class="flex items-center gap-2 shrink-0 group" aria-label="REDO/27 Home">
+        <span class="font-pixel font-bold text-lg sm:text-xl tracking-tighter text-ink leading-none">
+          REDO/27
+        </span>
+      </a>
+
+      <!-- Center: Parenthetical nav links -->
+      <nav class="hidden md:flex items-center gap-5 text-[13px] font-medium text-ink">
+        <a href="#about" class="hover:underline underline-offset-4">(About)</a>
+        <a href="#numbers" class="hover:underline underline-offset-4">(Numbers)</a>
+        <a href="#rebuild" class="hover:underline underline-offset-4">(Rebuild)</a>
+        <a href="#projects" class="hover:underline underline-offset-4">(Projects)</a>
+        <a href="#faq" class="hover:underline underline-offset-4">(FAQ)</a>
+      </nav>
+
+      <!-- Right: Motion toggle + Online only / Get notified button -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button
+          id="motion-toggle"
+          type="button"
+          class="text-[12px] sm:text-[13px] font-medium text-ink hover:underline underline-offset-4 cursor-pointer"
+          aria-pressed="true"
+        >
+          (Motion: on)
+        </button>
+        <button
+          id="open-notify-btn"
+          type="button"
+          class="bg-ink text-offwhite text-[12px] sm:text-[13px] font-medium px-3.5 py-2 hover:bg-offwhite hover:text-ink border border-ink transition-colors cursor-pointer"
+        >
+          Online only
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO SECTION (Electric Blue) ==================== -->
+    <section class="w-full bg-electric text-ink px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-14 min-h-[82vh] flex flex-col justify-between">
+      <!-- Top metadata row -->
+      <div class="flex items-start justify-between gap-4 text-[13px] sm:text-[14px] leading-snug font-medium">
+        <div>
+          <p>Online Event</p>
+          <p>labs.nothingorno.workers.dev</p>
+          <p>Global</p>
+        </div>
+        <div class="text-right">
+          <p class="flex items-center justify-end gap-2">
+            <span class="inline-block w-2 h-2 bg-ink live-dot"></span>
+            <span>2027 / Live Rebuild</span>
+          </p>
+          <p class="opacity-80">No venue. No seats.</p>
+        </div>
+      </div>
+
+      <!-- Massive full-width SVG pixel/bitmap typography: REDO -->
+      <div class="w-full my-10 sm:my-14">
+        <svg
+          class="bitmap-wordmark"
+          viewBox="0 0 28 9"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="REDO"
+          fill="#0a0a0a"
+        >
+          <!-- R (x:0..5) -->
+          <rect x="0" y="0" width="1" height="9"/>
+          <rect x="1" y="0" width="4" height="1"/>
+          <rect x="5" y="1" width="1" height="3"/>
+          <rect x="1" y="4" width="4" height="1"/>
+          <rect x="3" y="5" width="1" height="1"/>
+          <rect x="4" y="6" width="1" height="1"/>
+          <rect x="5" y="7" width="1" height="2"/>
+
+          <!-- E (x:7..12) -->
+          <rect x="7" y="0" width="1" height="9"/>
+          <rect x="8" y="0" width="5" height="1"/>
+          <rect x="8" y="4" width="4" height="1"/>
+          <rect x="8" y="8" width="5" height="1"/>
+
+          <!-- D (x:14..19) -->
+          <rect x="14" y="0" width="1" height="9"/>
+          <rect x="15" y="0" width="4" height="1"/>
+          <rect x="19" y="1" width="1" height="7"/>
+          <rect x="15" y="8" width="4" height="1"/>
+
+          <!-- O (x:21..27) -->
+          <rect x="22" y="0" width="4" height="1"/>
+          <rect x="21" y="1" width="1" height="7"/>
+          <rect x="26" y="1" width="1" height="7"/>
+          <rect x="22" y="8" width="4" height="1"/>
+        </svg>
+      </div>
+
+      <!-- Bottom metadata row -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end text-[14px] sm:text-[15px] leading-snug">
+        <div class="md:col-span-3 text-[12px] font-medium">
+          (Online)
+        </div>
+        <div class="md:col-span-5 font-medium max-w-md">
+          A full wipe-and-rebuild of NothingOrNo Labs.<br />
+          No seats to book.<br />
+          Just the whole site, redone.
+        </div>
+        <div class="md:col-span-4 md:text-right font-medium">
+          Starting online soon.<br />
+          Replacing the entire UI, codebase,<br />
+          and project showcase from scratch.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION (Electric Blue) ==================== -->
+    <section id="about" class="w-full bg-electric text-ink px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-ink/20">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div class="md:col-span-4 text-[12px] font-medium">
+          (About)
+        </div>
+        <div class="md:col-span-8">
+          <h2 class="text-2xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] max-w-4xl">
+            REDO is a complete reset of NothingOrNo Labs: stripping out the bloat, rewriting the layout, and shipping everything under one roof.
+          </h2>
+          <div class="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-8 text-[14px] sm:text-[15px] leading-relaxed max-w-3xl">
+            <p>
+              This is not a conference and there are no doors to open. There are no tickets, no passes, and zero seats to book. Everything happens directly on <span class="font-semibold underline underline-offset-4">labs.nothingorno.workers.dev</span> for anyone online.
+            </p>
+            <p>
+              When the countdown reaches zero, the live site flips over—replacing legacy pages with a faster, ultra-dark design system, updated builds, and a clean archive for every active NothingOrNo Labs project.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IN NUMBERS & COUNTDOWN (Ultra-Dark) ==================== -->
+    <section id="numbers" class="w-full bg-void text-electric px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div class="text-[12px] font-medium text-electric/80 mb-8">(In numbers)</div>
+
+      <!-- 5-column bitmap/pixel stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 sm:gap-10">
+        <div>
+          <div class="font-pixel text-5xl sm:text-6xl lg:text-7xl leading-none tracking-tight">01</div>
+          <div class="text-[12px] text-offwhite/70 mt-2">site</div>
+        </div>
+        <div>
+          <div class="font-pixel text-5xl sm:text-6xl lg:text-7xl leading-none tracking-tight">00</div>
+          <div class="text-[12px] text-offwhite/70 mt-2">seats needed</div>
+        </div>
+        <div>
+          <div class="font-pixel text-5xl sm:text-6xl lg:text-7xl leading-none tracking-tight">04</div>
+          <div class="text-[12px] text-offwhite/70 mt-2">core builds</div>
+        </div>
+        <div>
+          <div class="font-pixel text-5xl sm:text-6xl lg:text-7xl leading-none tracking-tight">100</div>
+          <div class="text-[12px] text-offwhite/70 mt-2">% rebuilt</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <div class="font-pixel text-5xl sm:text-6xl lg:text-7xl leading-none tracking-tight">24/7</div>
+          <div class="text-[12px] text-offwhite/70 mt-2">online</div>
+        </div>
+      </div>
+
+      <!-- Live Countdown -->
+      <div class="mt-20 sm:mt-24">
+        <div class="text-[12px] font-medium text-electric/80 mb-4">(Goes live in — Jan 1, 2027 CET)</div>
+        <div
+          id="countdown"
+          class="flex flex-nowrap items-start max-w-full overflow-x-auto"
+          style="gap: clamp(0.25rem, 1.5vw, 1rem);"
+          aria-live="polite"
+        >
+          <!-- Days -->
+          <div class="flex flex-col items-start shrink-0">
+            <span id="cd-days" class="font-pixel leading-none tracking-tighter text-electric" style="font-size: clamp(2rem, 8.5vw, 6rem);">08</span>
+            <span class="text-[11px] sm:text-[12px] text-offwhite/60 mt-2 font-medium">days</span>
+          </div>
+          <!-- Separator -->
+          <span class="font-pixel leading-none tracking-tighter text-electric shrink-0" style="font-size: clamp(2rem, 8.5vw, 6rem);" aria-hidden="true">:</span>
+          <!-- Hours -->
+          <div class="flex flex-col items-start shrink-0">
+            <span id="cd-hours" class="font-pixel leading-none tracking-tighter text-electric" style="font-size: clamp(2rem, 8.5vw, 6rem);">06</span>
+            <span class="text-[11px] sm:text-[12px] text-offwhite/60 mt-2 font-medium">hours</span>
+          </div>
+          <!-- Separator -->
+          <span class="font-pixel leading-none tracking-tighter text-electric shrink-0" style="font-size: clamp(2rem, 8.5vw, 6rem);" aria-hidden="true">:</span>
+          <!-- Minutes -->
+          <div class="flex flex-col items-start shrink-0">
+            <span id="cd-minutes" class="font-pixel leading-none tracking-tighter text-electric" style="font-size: clamp(2rem, 8.5vw, 6rem);">00</span>
+            <span class="text-[11px] sm:text-[12px] text-offwhite/60 mt-2 font-medium">minutes</span>
+          </div>
+          <!-- Separator -->
+          <span class="font-pixel leading-none tracking-tighter text-electric shrink-0" style="font-size: clamp(2rem, 8.5vw, 6rem);" aria-hidden="true">:</span>
+          <!-- Seconds -->
+          <div class="flex flex-col items-start shrink-0">
+            <span id="cd-seconds" class="font-pixel leading-none tracking-tighter text-electric" style="font-size: clamp(2rem, 8.5vw, 6rem);">00</span>
+            <span class="text-[11px] sm:text-[12px] text-offwhite/60 mt-2 font-medium">seconds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE REBUILD GRID (Electric Blue) ==================== -->
+    <section id="rebuild" class="w-full bg-electric text-ink px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div id="projects">
+          <div class="text-[12px] font-medium mb-2">(Fig. 1 — Site modules being redone, 100% online — no seats to book)</div>
+          <h3 class="text-xl sm:text-2xl font-semibold tracking-tight">Live Rebuild Map</h3>
+        </div>
+        <div class="text-[12px] font-medium opacity-80">
+          Hover or tap any module to inspect
+        </div>
+      </div>
+
+      <!-- Grid of rectangular outline cells -->
+      <div
+        id="module-grid"
+        class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-16 gap-2 sm:gap-2.5 my-8"
+        style="grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));"
+      >
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Color-coded legend -->
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] sm:text-[13px] font-medium mt-6">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 bg-ink border border-ink inline-block"></span>
+          <span>Rebuilt (UI, Core, Assets)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 bg-offwhite border border-ink inline-block"></span>
+          <span>In Progress (Projects, Docs)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 bg-[#00d26a] border border-ink inline-block"></span>
+          <span>Deployed (Workers)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 bg-transparent border-2 border-ink inline-block"></span>
+          <span>Open / Upcoming</span>
+        </div>
+      </div>
+
+      <!-- Action row -->
+      <div class="mt-10 flex flex-wrap items-center gap-5">
+        <button
+          id="open-changelog-btn"
+          type="button"
+          class="bg-ink text-offwhite text-[13px] font-medium px-5 py-3 hover:bg-offwhite hover:text-ink border border-ink transition-colors cursor-pointer"
+        >
+          View changelog
+        </button>
+        <a
+          href="#faq"
+          class="text-[13px] font-medium text-ink hover:underline underline-offset-4"
+        >
+          (Read the FAQ)
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ SECTION (Electric Blue subtle band) ==================== -->
+    <section id="faq" class="w-full bg-electric text-ink px-4 sm:px-6 lg:px-8 py-14 sm:py-20 border-t border-ink/20">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div class="md:col-span-4 text-[12px] font-medium">(FAQ)</div>
+        <div class="md:col-span-8 divide-y divide-ink/25 border-t border-b border-ink/25">
+          <details class="py-5 group" open>
+            <summary class="flex items-center justify-between cursor-pointer font-semibold text-base sm:text-lg list-none">
+              <span>Can I book a seat or buy a pass?</span>
+              <span class="font-pixel text-sm group-open:hidden">[+]</span>
+              <span class="font-pixel text-sm hidden group-open:inline">[-]</span>
+            </summary>
+            <p class="mt-3 text-[14px] sm:text-[15px] leading-relaxed max-w-2xl">
+              No. REDO/27 is 100% online. There is no physical venue, no registration wall, and no seat capacity. You just visit <span class="underline underline-offset-4">labs.nothingorno.workers.dev</span> when it drops in 2027.
+            </p>
+          </details>
+          <details class="py-5 group">
+            <summary class="flex items-center justify-between cursor-pointer font-semibold text-base sm:text-lg list-none">
+              <span>What actually changes during REDO?</span>
+              <span class="font-pixel text-sm group-open:hidden">[+]</span>
+              <span class="font-pixel text-sm hidden group-open:inline">[-]</span>
+            </summary>
+            <p class="mt-3 text-[14px] sm:text-[15px] leading-relaxed max-w-2xl">
+              The entire NothingOrNo Labs site—navigation, dark theme engine, CSS architecture, project showcase pages (including rawf3, RobloxianOS, and GeminiOS 18), and launcher download links.
+            </p>
+          </details>
+          <details class="py-5 group">
+            <summary class="flex items-center justify-between cursor-pointer font-semibold text-base sm:text-lg list-none">
+              <span>Will the old links still work?</span>
+              <span class="font-pixel text-sm group-open:hidden">[+]</span>
+              <span class="font-pixel text-sm hidden group-open:inline">[-]</span>
+            </summary>
+            <p class="mt-3 text-[14px] sm:text-[15px] leading-relaxed max-w-2xl">
+              Yes. Core routes on Cloudflare Workers will automatically redirect to their rebuilt counterparts so nothing breaks.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MASSIVE FOOTER (Ultra-Dark) ==================== -->
+  <footer class="w-full bg-void text-electric px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12">
+    <!-- Giant full-width SVG pixel/bitmap wordmark: REDO/27 -->
+    <div class="w-full mb-14 sm:mb-20">
+      <svg
+        class="bitmap-wordmark"
+        viewBox="0 0 49 9"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="REDO/27"
+        fill="#1759ff"
+      >
+        <!-- R (0..5) -->
+        <rect x="0" y="0" width="1" height="9"/>
+        <rect x="1" y="0" width="4" height="1"/>
+        <rect x="5" y="1" width="1" height="3"/>
+        <rect x="1" y="4" width="4" height="1"/>
+        <rect x="3" y="5" width="1" height="1"/>
+        <rect x="4" y="6" width="1" height="1"/>
+        <rect x="5" y="7" width="1" height="2"/>
+
+        <!-- E (7..12) -->
+        <rect x="7" y="0" width="1" height="9"/>
+        <rect x="8" y="0" width="5" height="1"/>
+        <rect x="8" y="4" width="4" height="1"/>
+        <rect x="8" y="8" width="5" height="1"/>
+
+        <!-- D (14..19) -->
+        <rect x="14" y="0" width="1" height="9"/>
+        <rect x="15" y="0" width="4" height="1"/>
+        <rect x="19" y="1" width="1" height="7"/>
+        <rect x="15" y="8" width="4" height="1"/>
+
+        <!-- O (21..26) -->
+        <rect x="22" y="0" width="4" height="1"/>
+        <rect x="21" y="1" width="1" height="7"/>
+        <rect x="26" y="1" width="1" height="7"/>
+        <rect x="22" y="8" width="4" height="1"/>
+
+        <!-- / (28..33) -->
+        <rect x="32" y="0" width="2" height="1"/>
+        <rect x="31" y="1" width="2" height="2"/>
+        <rect x="30" y="3" width="2" height="2"/>
+        <rect x="29" y="5" width="2" height="2"/>
+        <rect x="28" y="7" width="2" height="2"/>
+
+        <!-- 2 (35..40) -->
+        <rect x="36" y="0" width="4" height="1"/>
+        <rect x="35" y="1" width="1" height="2"/>
+        <rect x="40" y="1" width="1" height="3"/>
+        <rect x="38" y="4" width="2" height="1"/>
+        <rect x="36" y="5" width="2" height="1"/>
+        <rect x="35" y="6" width="1" height="2"/>
+        <rect x="35" y="8" width="6" height="1"/>
+
+        <!-- 7 (42..47) -->
+        <rect x="42" y="0" width="6" height="1"/>
+        <rect x="47" y="1" width="1" height="2"/>
+        <rect x="46" y="3" width="1" height="2"/>
+        <rect x="45" y="5" width="1" height="2"/>
+        <rect x="44" y="7" width="1" height="2"/>
+      </svg>
+    </div>
+
+    <!-- 4-column footer metadata -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-[13px] leading-relaxed">
+      <div>
+        <div class="text-offwhite/50 mb-2">(Where)</div>
+        <p class="text-offwhite">Online</p>
+        <p class="text-offwhite">labs.nothingorno.workers.dev</p>
+        <p class="text-offwhite">NothingOrNo Labs</p>
+      </div>
+      <div>
+        <div class="text-offwhite/50 mb-2">(When)</div>
+        <p class="text-offwhite">January 1, 2027</p>
+        <p class="text-offwhite">Live Site Overhaul</p>
+        <p class="text-offwhite">00:00:00 CET / Global</p>
+      </div>
+      <div>
+        <div class="text-offwhite/50 mb-2">(When)</div>
+        <p class="text-offwhite">Coming Soon</p>
+        <p class="text-offwhite">Live Site Overhaul</p>
+        <p class="text-offwhite">CET / Global</p>
+      </div>
+      <div>
+        <div class="text-offwhite/50 mb-2">(Pages)</div>
+        <ul class="space-y-1 text-offwhite">
+          <li><a href="#about" class="hover:text-electric transition-colors">(About)</a></li>
+          <li><a href="#numbers" class="hover:text-electric transition-colors">(Numbers)</a></li>
+          <li><a href="#rebuild" class="hover:text-electric transition-colors">(Rebuild)</a></li>
+          <li><a href="#projects" class="hover:text-electric transition-colors">(Projects)</a></li>
+          <li><a href="#faq" class="hover:text-electric transition-colors">(FAQ)</a></li>
+        </ul>
+      </div>
+      <div class="flex flex-col justify-between gap-6">
+        <div>
+          <div class="text-offwhite/50 mb-2">(Colophon)</div>
+          <p class="text-offwhite/90">
+            Built for NothingOrNo Labs. Zero bloat, zero seat booking. Set in Inter Tight, Silkscreen &amp; crisp custom bitmap blocks.
+          </p>
+        </div>
+        <div class="sm:text-right">
+          <a href="#top" class="text-electric hover:underline underline-offset-4 font-medium">(Top)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Tooltip for Rebuild Grid -->
+  <div
+    id="cell-tooltip"
+    class="fixed z-50 bg-void text-offwhite border border-electric px-3 py-2 text-[12px] leading-snug opacity-0 max-w-[220px]"
+  >
+    <div id="tooltip-title" class="font-semibold text-electric"></div>
+    <div id="tooltip-status" class="text-offwhite/80 mt-0.5"></div>
+  </div>
+
+  <!-- Modal: Online Only / Get Notified -->
+  <div id="notify-modal" class="modal-backdrop fixed inset-0 z-50 bg-void/80 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title">
+    <div class="modal-panel w-full max-w-md bg-void text-offwhite border-2 border-electric p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <span class="font-pixel text-electric text-xs">ONLINE_ONLY</span>
+        <button id="close-notify-btn" type="button" class="text-offwhite/70 hover:text-electric text-sm font-medium cursor-pointer">(Close)</button>
+      </div>
+      <h3 id="notify-modal-title" class="text-2xl font-semibold mt-4 tracking-tight">No seats to book.</h3>
+      <p class="text-[14px] text-offwhite/80 leading-relaxed mt-2">
+        REDO/27 is a 100% online overhaul of NothingOrNo Labs releasing January 1, 2027. Toggle a local reminder below or jump straight to the live site.
+      </p>
+
+      <div class="mt-6 flex flex-col gap-3">
+        <button
+          id="reminder-toggle-btn"
+          type="button"
+          class="w-full py-3 px-4 border border-electric text-electric font-medium text-[13px] hover:bg-electric hover:text-ink transition-colors cursor-pointer"
+        >
+          Enable local reminder
+        </button>
+        <a
+          href="https://labs.nothingorno.workers.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3 px-4 bg-electric text-ink font-semibold text-[13px] text-center hover:bg-offwhite transition-colors"
+        >
+          Open labs.nothingorno.workers.dev ↗
+        </a>
+      </div>
+      <p id="reminder-feedback" class="text-[12px] text-[#00d26a] mt-3 hidden">
+        Reminder saved locally. You're all set for launch.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal: Changelog -->
+  <div id="changelog-modal" class="modal-backdrop fixed inset-0 z-50 bg-void/80 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="changelog-modal-title">
+    <div class="modal-panel w-full max-w-lg bg-void text-offwhite border-2 border-electric p-6 sm:p-8 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <span class="font-pixel text-electric text-xs">CHANGELOG / REDO_27</span>
+        <button id="close-changelog-btn" type="button" class="text-offwhite/70 hover:text-electric text-sm font-medium cursor-pointer">(Close)</button>
+      </div>
+      <h3 id="changelog-modal-title" class="text-2xl font-semibold mt-4 tracking-tight">What's getting redone</h3>
+
+      <ul class="mt-6 space-y-4 text-[14px]">
+        <li class="border-l-2 border-electric pl-4">
+          <div class="font-semibold text-electric">UI &amp; Design System</div>
+          <p class="text-offwhite/80 mt-0.5">Complete wipe of legacy CSS. Replaced with high-contrast #0c0c0c / #1759ff architecture and crisp Inter Tight typography.</p>
+        </li>
+        <li class="border-l-2 border-[#00d26a] pl-4">
+          <div class="font-semibold text-[#00d26a]">Cloudflare Workers Routing</div>
+          <p class="text-offwhite/80 mt-0.5">Faster edge delivery on labs.nothingorno.workers.dev with zero-bloat static assets.</p>
+        </li>
+        <li class="border-l-2 border-offwhite pl-4">
+          <div class="font-semibold text-offwhite">Project Showcase Pages</div>
+          <p class="text-offwhite/80 mt-0.5">Fresh pages for rawf3, RobloxianOS, GeminiOS 18, and NothingOrNoLabs.exe launcher updates.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // 1. Motion toggle
+    const motionBtn = document.getElementById('motion-toggle');
+    let motionOn = true;
+    motionBtn.addEventListener('click', () => {
+      motionOn = !motionOn;
+      document.body.classList.toggle('motion-off', !motionOn);
+      motionBtn.textContent = motionOn ? '(Motion: on)' : '(Motion: off)';
+      motionBtn.setAttribute('aria-pressed', String(motionOn));
+    });
+
+    // 2. Live Countdown Timer (January 1, 2027 00:00:00 CET)
+    const cdDays = document.getElementById('cd-days');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMinutes = document.getElementById('cd-minutes');
+    const cdSeconds = document.getElementById('cd-seconds');
+    const targetTime = new Date('2027-01-01T00:00:00+01:00').getTime();
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      let diff = Math.max(0, targetTime - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      diff -= days * 1000 * 60 * 60 * 24;
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      diff -= hours * 1000 * 60 * 60;
+      const minutes = Math.floor(diff / (1000 * 60));
+      diff -= minutes * 1000 * 60;
+      const seconds = Math.floor(diff / 1000);
+
+      cdDays.textContent = pad(days);
+      cdHours.textContent = pad(hours);
+      cdMinutes.textContent = pad(minutes);
+      cdSeconds.textContent = pad(seconds);
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 3. Interactive Rebuild Grid (No seat booking — pure site module map)
+    const modules = [
+      { name: 'Dark theme engine', status: 'rebuilt', label: 'Rebuilt — Core UI' },
+      { name: 'Navigation shell', status: 'rebuilt', label: 'Rebuilt — Core UI' },
+      { name: 'Zero-bloat CSS', status: 'rebuilt', label: 'Rebuilt — Styles' },
+      { name: 'Typography tokens', status: 'rebuilt', label: 'Rebuilt — Assets' },
+      { name: 'Bitmap SVG marks', status: 'rebuilt', label: 'Rebuilt — Assets' },
+      { name: 'Edge cache rules', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'Workers redirect map', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'rawf3 page', status: 'progress', label: 'In Progress — Projects' },
+      { name: 'RobloxianOS showcase', status: 'progress', label: 'In Progress — Projects' },
+      { name: 'GeminiOS 18 archive', status: 'progress', label: 'In Progress — Projects' },
+      { name: 'NothingOrNoLabs.exe', status: 'rebuilt', label: 'Rebuilt — Releases' },
+      { name: 'Hero layout', status: 'rebuilt', label: 'Rebuilt — UI' },
+      { name: 'Countdown module', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'FAQ accordion', status: 'rebuilt', label: 'Rebuilt — UI' },
+      { name: 'Changelog modal', status: 'rebuilt', label: 'Rebuilt — UI' },
+      { name: 'Motion toggle', status: 'rebuilt', label: 'Rebuilt — Accessibility' },
+      { name: 'Mobile touch drawer', status: 'progress', label: 'In Progress — UI' },
+      { name: 'Docs index', status: 'progress', label: 'In Progress — Docs' },
+      { name: 'Release API stub', status: 'open', label: 'Open / Upcoming' },
+      { name: 'Discord webhook', status: 'open', label: 'Open / Upcoming' },
+      { name: '404 pixel page', status: 'rebuilt', label: 'Rebuilt — Core' },
+      { name: 'OG meta cards', status: 'progress', label: 'In Progress — Assets' },
+      { name: 'Security headers', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'Compression pass', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'Easter egg terminal', status: 'open', label: 'Open / Upcoming' },
+      { name: 'Legacy archive', status: 'open', label: 'Open / Upcoming' },
+      { name: 'Status badge', status: 'deployed', label: 'Deployed — Workers' },
+      { name: 'Footer wordmark', status: 'rebuilt', label: 'Rebuilt — Assets' },
+    ];
+
+    // Fill out grid to 64 crisp cells for visual symmetry matching the reference
+    const grid = document.getElementById('module-grid');
+    const tooltip = document.getElementById('cell-tooltip');
+    const tooltipTitle = document.getElementById('tooltip-title');
+    const tooltipStatus = document.getElementById('tooltip-status');
+
+    const totalCells = 64;
+    for (let i = 0; i < totalCells; i++) {
+      const mod = modules[i] || {
+        name: `Module ${String(i + 1).padStart(2, '0')}`,
+        status: i % 7 === 0 ? 'deployed' : i % 5 === 0 ? 'progress' : i % 3 === 0 ? 'rebuilt' : 'open',
+        label: i % 7 === 0 ? 'Deployed — Workers' : i % 5 === 0 ? 'In Progress — Docs' : i % 3 === 0 ? 'Rebuilt — Core' : 'Open / Upcoming',
+      };
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.setAttribute('aria-label', `${mod.name}: ${mod.label}`);
+
+      let colorClasses = 'bg-transparent border-2 border-ink';
+      if (mod.status === 'rebuilt') colorClasses = 'bg-ink border-2 border-ink';
+      if (mod.status === 'progress') colorClasses = 'bg-offwhite border-2 border-ink';
+      if (mod.status === 'deployed') colorClasses = 'bg-[#00d26a] border-2 border-ink';
+
+      cell.className = `module-cell aspect-square w-full cursor-crosshair ${colorClasses}`;
+
+      const showTip = (e) => {
+        tooltipTitle.textContent = mod.name;
+        tooltipStatus.textContent = mod.label;
+        tooltip.style.opacity = '1';
+        const rect = cell.getBoundingClientRect();
+        const x = Math.min(window.innerWidth - 230, Math.max(12, rect.left));
+        const y = Math.max(12, rect.top - 58);
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      };
+
+      const hideTip = () => {
+        tooltip.style.opacity = '0';
+      };
+
+      cell.addEventListener('mouseenter', showTip);
+      cell.addEventListener('focus', showTip);
+      cell.addEventListener('mouseleave', hideTip);
+      cell.addEventListener('blur', hideTip);
+      cell.addEventListener('click', showTip);
+
+      grid.appendChild(cell);
+    }
+
+    // 4. Modals (Online Only / Get Notified & Changelog)
+    const notifyModal = document.getElementById('notify-modal');
+    const changelogModal = document.getElementById('changelog-modal');
+
+    document.getElementById('open-notify-btn').addEventListener('click', () => notifyModal.classList.add('open'));
+    document.getElementById('close-notify-btn').addEventListener('click', () => notifyModal.classList.remove('open'));
+    notifyModal.addEventListener('click', (e) => {
+      if (e.target === notifyModal) notifyModal.classList.remove('open');
+    });
+
+    document.getElementById('open-changelog-btn').addEventListener('click', () => changelogModal.classList.add('open'));
+    document.getElementById('close-changelog-btn').addEventListener('click', () => changelogModal.classList.remove('open'));
+    changelogModal.addEventListener('click', (e) => {
+      if (e.target === changelogModal) changelogModal.classList.remove('open');
+    });
+
+    // Local reminder toggle inside Online Only modal
+    const reminderBtn = document.getElementById('reminder-toggle-btn');
+    const reminderFeedback = document.getElementById('reminder-feedback');
+    let reminderOn = false;
+    reminderBtn.addEventListener('click', () => {
+      reminderOn = !reminderOn;
+      reminderBtn.textContent = reminderOn ? 'Reminder active (click to cancel)' : 'Enable local reminder';
+      reminderFeedback.classList.toggle('hidden', !reminderOn);
+    });
+
+    // Close modals with Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        notifyModal.classList.remove('open');
+        changelogModal.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>
