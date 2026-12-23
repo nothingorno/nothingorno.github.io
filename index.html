@@ -9,19 +9,14 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 
-  <!-- Montserrat, JetBrains Mono, Pixelify Sans, Material Symbols & Phosphor Icons -->
+  <!-- Montserrat, JetBrains Mono, Pixelify Sans & Phosphor Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Montserrat', sans-serif;
@@ -36,7 +31,6 @@
       position: relative;
     }
 
-    /* GLOBAL INITIAL LOADING SCREEN */
     #loadingOverlay {
       position: fixed;
       inset: 0;
@@ -51,9 +45,9 @@
       justify-content: center;
       align-items: center;
       gap: 16px;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
-
+    #loadingOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .spinner {
       width: 42px;
       height: 42px;
@@ -62,12 +56,8 @@
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Subtle Technical Grid Background Overlay */
     .bg-grid-overlay {
       position: fixed;
       inset: 0;
@@ -79,22 +69,12 @@
       pointer-events: none;
     }
 
-    /* Floating Background Rounded Tiles */
-    .bg-cubes-container {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
-    }
-
+    .bg-cubes-container { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
     .bg-cube {
       position: absolute;
       width: 80px;
       height: 80px;
       background: rgba(255, 255, 255, 0.035);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
       display: flex;
@@ -106,8 +86,8 @@
       animation: floatCube 12s infinite ease-in-out;
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.75);
       user-select: none;
+      will-change: transform;
     }
-
     .bg-cube:nth-child(1)  { top: 5%;   left: 4%;  animation-delay: 0s; }
     .bg-cube:nth-child(2)  { top: 25%;  left: 12%; animation-delay: -2s; }
     .bg-cube:nth-child(3)  { top: 50%;  left: 3%;  animation-delay: -4s; }
@@ -120,13 +100,11 @@
     .bg-cube:nth-child(10) { top: 68%;  left: 82%; animation-delay: -9s; }
     .bg-cube:nth-child(11) { top: 40%;  left: 6%;  animation-delay: -2.5s; }
     .bg-cube:nth-child(12) { top: 88%;  left: 45%; animation-delay: -4.5s; }
-
     @keyframes floatCube {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-20px) scale(1.04); }
     }
 
-    /* Glass Topbar */
     .navbar {
       width: 100%;
       max-width: calc(100vw - 32px);
@@ -146,875 +124,152 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-
-    .brand-section {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.2rem;
-      color: #ffffff;
-      text-decoration: none;
-      letter-spacing: -0.5px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .brand-section { display: flex; align-items: center; gap: 16px; }
+    .brand-title { font-weight: 800; font-size: 1.2rem; color: #ffffff; text-decoration: none; letter-spacing: -0.5px; }
+    .nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn-topbar-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f1f5f9;
-      text-decoration: none;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9; text-decoration: none; display: inline-flex; justify-content: center; align-items: center;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .btn-topbar-icon i { font-size: 20px; color: #f1f5f9; }
+    .btn-topbar-icon:hover { background: #ffffff; color: #000000; border-color: #ffffff; transform: translateY(-2px); }
+    .btn-topbar-icon:hover i { color: #000000; }
 
-    .btn-topbar-icon i {
-      font-size: 20px;
-      color: #f1f5f9;
-      transition: color 0.2s ease;
-    }
-
-    .btn-topbar-icon:hover {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      transform: translateY(-2px);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
-    }
-
-    .btn-topbar-icon:hover i {
-      color: #000000;
-    }
-
-    .material-symbols-outlined.fill-icon {
-      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;
-    }
-
-    /* MAIN LAYOUT */
-    .main-layout {
-      display: flex;
-      width: 100%;
-      max-width: calc(100vw - 32px);
-      gap: 32px;
-      position: relative;
-      z-index: 10;
-      align-items: flex-start;
-    }
-
+    .main-layout { display: flex; width: 100%; max-width: calc(100vw - 32px); gap: 32px; position: relative; z-index: 10; align-items: flex-start; }
     .sidebar {
-      width: 300px;
-      flex-shrink: 0;
+      width: 300px; flex-shrink: 0;
       background: rgba(255, 255, 255, 0.03);
       backdrop-filter: blur(26px) saturate(180%);
       -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 24px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 16px 50px rgba(0, 0, 0, 0.68);
-      position: sticky;
-      top: 24px;
+      border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
+      position: sticky; top: 24px;
     }
+    .center-content { flex: 1; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
-    .center-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      min-width: 0;
-    }
-
-    /* =============================================
-       REDO/27 EVENT BANNER (Pixel Font + Hard-Offset Button)
-       ============================================= */
     .redo-banner {
       background: #080a10;
       background-image:
         linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
       background-size: 20px 20px;
-      border: 2px solid #0e7490;
-      border-radius: 0;
-      padding: 34px 38px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 28px;
-      flex-wrap: wrap;
+      border: 2px solid #0e7490; padding: 34px 38px;
+      display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;
       box-shadow: 6px 6px 0 #164e63;
-      position: relative;
     }
-
-    .redo-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .redo-badge {
-      background: #22d3ee;
-      color: #05070a;
-      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
-      font-size: 1.15rem;
-      font-weight: 700;
-      padding: 8px 16px;
-      border-radius: 0;
-      letter-spacing: 0.8px;
-      white-space: nowrap;
-      border: 2px solid #22d3ee;
-    }
-
-    .redo-banner-title {
-      font-family: 'Pixelify Sans', 'Montserrat', sans-serif;
-      font-size: 1.9rem;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: 0.4px;
-      line-height: 1.15;
-    }
-
-    .redo-banner-desc {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin-top: 8px;
-      font-weight: 500;
-    }
-
-    /* Tactile Hard-Offset Clickable Button (No Glow) */
+    .redo-banner-left { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .redo-badge { background: #22d3ee; color: #05070a; font-family: 'Pixelify Sans', 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 700; padding: 8px 16px; border: 2px solid #22d3ee; }
+    .redo-banner-title { font-family: 'Pixelify Sans', 'Montserrat', sans-serif; font-size: 1.9rem; font-weight: 700; color: #ffffff; line-height: 1.15; }
+    .redo-banner-desc { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #94a3b8; margin-top: 8px; }
     .btn-redo-banner {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      background: #000000;
-      color: #22d3ee;
-      border: 2px solid #0e7490;
-      border-radius: 0;
-      padding: 16px 26px;
-      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.4px;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 5px 5px 0 #22d3ee;
-      transform: translate(0, 0);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease;
+      display: inline-flex; align-items: center; gap: 12px;
+      background: #000000; color: #22d3ee; border: 2px solid #0e7490; padding: 16px 26px;
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.15rem;
+      text-decoration: none; box-shadow: 5px 5px 0 #22d3ee; transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-
-    .btn-redo-banner i {
-      font-size: 20px;
-      color: #22d3ee;
-      transition: transform 0.12s ease;
-    }
-
-    .btn-redo-banner:hover {
-      border-color: #22d3ee;
-      box-shadow: 6px 6px 0 #22d3ee;
-      transform: translate(-1px, -1px);
-    }
-
-    .btn-redo-banner:hover i {
-      transform: translateX(3px);
-    }
-
-    .btn-redo-banner:active {
-      box-shadow: 0 0 0 #22d3ee;
-      transform: translate(5px, 5px);
-    }
+    .btn-redo-banner:hover { border-color: #22d3ee; box-shadow: 6px 6px 0 #22d3ee; transform: translate(-1px, -1px); }
 
     .layout-switcher-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 20px;
-      padding: 14px 24px;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 20px; padding: 14px 24px;
     }
-
-    .layout-switcher-btns {
-      display: flex;
-      gap: 8px;
-    }
-
+    .layout-switcher-btns { display: flex; gap: 8px; }
     .btn-view {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #94a3b8;
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); color: #94a3b8;
+      padding: 8px 16px; border-radius: 12px; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
+    .btn-view.active { background: #ffffff; color: #000000; border-color: #ffffff; }
 
-    .btn-view.active {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
-    }
-
-    .sidebar-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
+    .sidebar-title { font-size: 0.95rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .sidebar-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.035);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 12px 16px;
-      border-radius: 14px;
-      color: #e2e8f0;
-      font-size: 0.88rem;
-      font-weight: 600;
-      text-decoration: none;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1); padding: 12px 16px; border-radius: 14px;
+      color: #e2e8f0; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease;
     }
+    .sidebar-link:hover { background: #ffffff; color: #000000; transform: translateX(4px); }
 
-    .sidebar-link:hover {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      transform: translateX(4px);
-    }
+    .cards-container { display: grid; gap: 24px; }
+    .cards-container.view-rectangle { grid-template-columns: 1fr; }
+    .cards-container.view-rectangle .split-card { flex-direction: row; align-items: stretch; }
+    .cards-container.view-rectangle .split-card-top { width: 220px; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    .cards-container.view-rectangle .split-card-bottom { flex: 1; justify-content: center; }
+    .cards-container.view-grid { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .cards-container.view-grid .split-card { flex-direction: column; }
+    .cards-container.view-grid .split-card-top { width: 100%; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 
-    .cards-container {
-      display: grid;
-      gap: 24px;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .cards-container.view-rectangle {
-      grid-template-columns: 1fr;
-    }
-    .cards-container.view-rectangle .split-card {
-      flex-direction: row;
-      align-items: stretch;
-    }
-    .cards-container.view-rectangle .split-card-top {
-      width: 220px;
-      border-bottom: none;
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .cards-container.view-rectangle .split-card-bottom {
-      flex: 1;
-      justify-content: center;
-    }
-
-    .cards-container.view-grid {
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    }
-    .cards-container.view-grid .split-card {
-      flex-direction: column;
-    }
-    .cards-container.view-grid .split-card-top {
-      width: 100%;
-      border-right: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .split-card {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 24px;
-      overflow: hidden;
-      display: flex;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 16px 44px rgba(0, 0, 0, 0.68);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-    }
-
-    .split-card:hover {
-      border-color: rgba(255, 255, 255, 0.32);
-      transform: translateY(-4px);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 20px 52px rgba(0, 0, 0, 0.85);
-    }
-
-    .split-card-top {
-      background: rgba(5, 5, 8, 0.55);
-      padding: 32px 24px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .split-card-icon {
-      font-size: 48px;
-      color: #ffffff;
-    }
-
-    .split-card-bottom {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      background: rgba(14, 14, 20, 0.55);
-    }
-
-    .split-card-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .split-card-desc {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      line-height: 1.6;
-    }
-
-    .beta-tag {
-      background: rgba(37, 99, 235, 0.2);
-      border: 1px solid rgba(37, 99, 235, 0.4);
-      color: #60a5fa;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
+    .split-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 24px; overflow: hidden; display: flex; transition: all 0.25s ease; }
+    .split-card:hover { border-color: rgba(255, 255, 255, 0.32); transform: translateY(-3px); }
+    .split-card-top { background: rgba(5, 5, 8, 0.55); padding: 32px 24px; display: flex; justify-content: center; align-items: center; }
+    .split-card-icon { font-size: 48px; color: #ffffff; }
+    .split-card-bottom { padding: 28px; display: flex; flex-direction: column; gap: 14px; background: rgba(14, 14, 20, 0.55); }
+    .split-card-title { font-size: 1.25rem; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .split-card-desc { font-size: 0.9rem; color: #94a3b8; line-height: 1.6; }
 
     .btn-go {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: #ffffff;
-      color: #000000;
-      padding: 12px 24px;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      text-decoration: none;
-      transition: all 0.2s ease;
-      align-self: flex-start;
-      margin-top: 4px;
+      display: inline-flex; align-items: center; gap: 8px; background: #ffffff; color: #000000;
+      padding: 12px 24px; border-radius: 9999px; font-weight: 700; font-size: 0.88rem; text-decoration: none; align-self: flex-start;
     }
 
-    .btn-go:hover {
-      background: #e2e8f0;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
-    }
+    .surface-card { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 28px; padding: 40px; }
+    .hero-title { font-size: 2.2rem; font-weight: 800; color: #ffffff; margin-bottom: 12px; letter-spacing: -0.8px; }
+    .hero-desc { color: #94a3b8; font-size: 1.02rem; line-height: 1.7; font-weight: 500; }
 
-    .surface-card {
-      background: rgba(255, 255, 255, 0.035);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 28px;
-      padding: 40px;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 20px 55px rgba(0, 0, 0, 0.75);
-    }
-
-    .hero-title {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 12px;
-      letter-spacing: -0.8px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hero-desc {
-      color: #94a3b8;
-      font-size: 1.02rem;
-      line-height: 1.7;
-      font-weight: 500;
-    }
-
-    /* MODAL BASE */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      z-index: 100;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(18px);
+      z-index: 100; display: none; justify-content: center; align-items: center; padding: 24px;
     }
-
+    .modal-overlay.open { display: flex; }
     .modal-window {
-      background: rgba(15, 15, 22, 0.88);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 28px;
-      width: 100%;
-      max-width: 920px;
-      height: 88vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 24px 70px rgba(0, 0, 0, 0.95);
-      overflow: hidden;
-      animation: modalSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(15, 15, 22, 0.92); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 28px;
+      width: 100%; max-width: 920px; height: 82vh; display: flex; flex-direction: column; overflow: hidden;
     }
-
-    @keyframes modalSlide {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .modal-header {
-      padding: 20px 28px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      letter-spacing: -0.3px;
-    }
-
+    .modal-header { padding: 20px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 10px; }
     .btn-close-modal {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #a0a0aa;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #a0a0aa;
+      width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer;
     }
+    .announcements-workspace { display: flex; height: 100%; overflow: hidden; }
+    .announcements-sidebar { width: 320px; background: rgba(9, 9, 13, 0.72); border-right: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; }
+    .announcements-sidebar-top { padding: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 10px; }
+    .announcements-list-scroll { flex: 1; overflow-y: auto; }
+    .announcement-list-item { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .announcement-list-item.selected { background: rgba(255, 255, 255, 0.1); border-left: 3px solid #ffffff; }
+    .announcement-main-view { flex: 1; padding: 32px 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .form-input { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 12px 16px; color: #ffffff; outline: none; }
 
-    .btn-close-modal:hover {
-      background: #ffffff;
-      color: #000000;
-    }
+    .site-footer { width: 100%; max-width: 950px; margin-top: 32px; text-align: center; font-size: 0.82rem; color: #64748b; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .btn-discord { background: rgba(88, 101, 242, 0.15); border: 1px solid rgba(88, 101, 242, 0.4); color: #8ea1e1; padding: 8px 16px; border-radius: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 
-    .announcements-modal-window {
-      max-width: 1080px;
-      height: 85vh;
-    }
-
-    .announcements-workspace {
-      display: flex;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .announcements-sidebar {
-      width: 320px;
-      background: rgba(9, 9, 13, 0.72);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-
-    .announcements-sidebar-top {
-      padding: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .sidebar-actions-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .btn-reload-icon {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-
-    .btn-reload-icon:hover {
-      background: #ffffff;
-      color: #000000;
-    }
-
-    .announcements-list-scroll {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .announcement-list-item {
-      padding: 16px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .announcement-list-item:hover {
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .announcement-list-item.selected {
-      background: rgba(255, 255, 255, 0.1);
-      border-left: 3px solid #ffffff;
-    }
-
-    .announcement-main-view {
-      flex: 1;
-      padding: 32px 40px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      background: rgba(13, 13, 18, 0.55);
-    }
-
-    .meta-pills-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .pill-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .pill-verified {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-
-    .pill-quickid {
-      background: rgba(255, 255, 255, 0.06);
-      color: #94a3b8;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .op-tabs-bar {
-      display: flex;
-      gap: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 14px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .op-tab-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94a3b8;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .op-tab-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .op-tab-btn.active {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-    }
-
-    .form-input, .form-textarea {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 12px 16px;
-      color: #ffffff;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .form-textarea {
-      height: 100px;
-      resize: vertical;
-    }
-
-    .form-input:focus, .form-textarea:focus {
-      border-color: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
-    }
-
-    .error-msg-text {
-      color: #ff4d4d;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: none;
-      margin-top: 4px;
-    }
-
-    .btn-action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: #ffffff;
-      color: #000000;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 9999px;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-action:hover {
-      background: #e2e8f0;
-      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
-    }
-
-    .op-card-section {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .op-section-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      letter-spacing: -0.3px;
-    }
-
-    .site-footer {
-      width: 100%;
-      max-width: 950px;
-      margin-top: 32px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: #64748b;
-      font-weight: 500;
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-discord {
-      background: rgba(88, 101, 242, 0.15);
-      border: 1px solid rgba(88, 101, 242, 0.4);
-      color: #8ea1e1;
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-discord:hover {
-      background: #5865f2;
-      color: #ffffff;
-      border-color: #5865f2;
-      box-shadow: 0 0 16px rgba(88, 101, 242, 0.4);
-    }
-
-    /* Mobile Bottom Pill Navbar */
-    .mobile-bottom-bar {
-      display: none;
-    }
-
+    .mobile-bottom-bar { display: none; }
     @media (max-width: 768px) {
-      body {
-        padding: 14px 12px 96px;
-      }
-      .main-layout {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        position: static;
-      }
-      .redo-banner {
-        padding: 24px 20px;
-      }
-      .redo-banner-left {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-      .redo-banner-title {
-        font-size: 1.45rem;
-      }
-      .btn-redo-banner {
-        width: 100%;
-      }
-      .announcements-workspace {
-        flex-direction: column;
-      }
-      .announcements-sidebar {
-        width: 100%;
-        height: 200px;
-      }
+      body { padding: 14px 12px 96px; }
+      .main-layout { flex-direction: column; }
+      .sidebar { width: 100%; position: static; }
+      .announcements-workspace { flex-direction: column; }
+      .announcements-sidebar { width: 100%; height: 190px; }
       .mobile-bottom-bar {
-        display: flex;
-        position: fixed;
-        bottom: 16px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: calc(100vw - 32px);
-        max-width: 400px;
-        height: 60px;
-        background: rgba(20, 20, 28, 0.82);
-        backdrop-filter: blur(28px) saturate(200%);
-        -webkit-backdrop-filter: blur(28px) saturate(200%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 9999px;
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 12px 40px rgba(0, 0, 0, 0.9);
-        justify-content: space-around;
-        align-items: center;
-        z-index: 999;
+        display: flex; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+        width: calc(100vw - 32px); max-width: 400px; height: 60px; background: rgba(20, 20, 28, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 9999px; justify-content: space-around; align-items: center; z-index: 999;
       }
-      .mobile-nav-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        color: #94a3b8;
-        text-decoration: none;
-        font-size: 0.65rem;
-        font-weight: 700;
-        flex: 1;
-        height: 100%;
-      }
-      .mobile-nav-item i {
-        font-size: 20px;
-        color: #94a3b8;
-      }
-      .mobile-nav-item.active {
-        color: #ffffff;
-      }
-      .mobile-nav-item.active i {
-        color: #ffffff;
-      }
+      .mobile-nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #94a3b8; text-decoration: none; font-size: 0.65rem; font-weight: 700; }
+      .mobile-nav-item.active { color: #ffffff; }
     }
   </style>
 </head>
 <body>
 
-  <!-- LOADING OVERLAY -->
   <div id="loadingOverlay">
     <div class="spinner"></div>
-    <div style="font-weight: 700; font-size: 0.9rem; color: #94a3b8; letter-spacing: 0.5px;">CONNECTING TO SERVER...</div>
+    <div id="loadingStatusText" style="font-weight: 700; font-size: 0.9rem; color: #94a3b8; letter-spacing: 0.5px;">LOADING HUB...</div>
   </div>
 
-  <!-- Technical Grid Background Wallpaper -->
   <div class="bg-grid-overlay"></div>
 
-  <!-- Floating Rounded Background Tiles Wallpaper -->
   <div class="bg-cubes-container">
     <div class="bg-cube">Nothing</div>
     <div class="bg-cube">OrNo</div>
@@ -1023,70 +278,43 @@
     <div class="bg-cube">C++</div>
     <div class="bg-cube">.dll</div>
     <div class="bg-cube">Nano</div>
-    <div class="bg-cube">Engine</div>
+    <div class="bg-cube">SubstrateFX</div>
     <div class="bg-cube">:3</div>
     <div class="bg-cube">MatriX</div>
-    <div class="bg-cube">KinematiX</div>
+    <div class="bg-cube">rawf3</div>
     <div class="bg-cube">ZeroModel</div>
   </div>
 
-  <!-- Topbar -->
   <nav class="navbar">
     <div class="brand-section">
       <a href="index.html" class="brand-title">NothingOrNo</a>
     </div>
-
     <div class="nav-links">
-      <a href="friends.html" class="btn-topbar-icon" title="Partners" aria-label="Partners">
-        <i class="ph ph-users-three"></i>
-      </a>
-      <button type="button" class="btn-topbar-icon" onclick="openModal('announcementsModal')" title="Announcements" aria-label="Announcements">
-        <i class="ph-fill ph-megaphone"></i>
-      </button>
-      <button type="button" class="btn-topbar-icon" id="opStatusBtn" onclick="openOpModal()" title="OP Command Hub" aria-label="OP Command Hub">
-        <i class="ph-fill ph-key"></i>
-      </button>
+      <a href="friends.html" class="btn-topbar-icon" title="Partners" aria-label="Partners"><i class="ph ph-users-three"></i></a>
+      <button type="button" class="btn-topbar-icon" onclick="openModal('announcementsModal')" title="Announcements" aria-label="Announcements"><i class="ph-fill ph-megaphone"></i></button>
+      <button type="button" class="btn-topbar-icon" id="opStatusBtn" onclick="openModal('opModal')" title="OP Command Hub" aria-label="OP Command Hub"><i class="ph-fill ph-key"></i></button>
     </div>
   </nav>
 
-  <!-- MAIN LAYOUT -->
   <main class="main-layout">
-
-    <!-- Left Sidebar / Explorer -->
     <aside class="sidebar">
-      <div class="sidebar-title">
-        <i class="ph-fill ph-folder-open" style="font-size: 20px;"></i>
-        All Projects
-      </div>
-      <div id="sidebarProductsList" style="display:flex; flex-direction:column; gap:10px;">
-        <!-- Dynamically populated -->
-      </div>
+      <div class="sidebar-title"><i class="ph-fill ph-folder-open" style="font-size: 20px;"></i> All Projects</div>
+      <div id="sidebarProductsList" style="display:flex; flex-direction:column; gap:10px;"></div>
 
       <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; display: flex; flex-direction: column; gap: 8px;">
         <div style="font-size: 0.72rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">PARTNERS &amp; CREATORS</div>
-        <a href="friends.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <i class="ph ph-users-three" style="font-size: 16px;"></i> Partners Directory
-        </a>
-        <a href="austintechnt.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <i class="ph ph-youtube-logo" style="font-size: 16px;"></i> AustinTechNT
-        </a>
+        <a href="friends.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;"><i class="ph ph-users-three" style="font-size: 16px;"></i> Partners Directory</a>
+        <a href="austintechnt.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;"><i class="ph ph-youtube-logo" style="font-size: 16px;"></i> AustinTechNT</a>
       </div>
 
-      <!-- Explorer Legal / Policy Section -->
       <div style="margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
         <div style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; padding-left: 4px;">LEGAL &amp; POLICIES</div>
-        <a href="privacy.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <i class="ph ph-shield-check" style="font-size: 16px;"></i> Privacy Policy
-        </a>
-        <a href="tos.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;">
-          <i class="ph ph-file-text" style="font-size: 16px;"></i> Terms of Service
-        </a>
+        <a href="privacy.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;"><i class="ph ph-shield-check" style="font-size: 16px;"></i> Privacy Policy</a>
+        <a href="tos.html" class="sidebar-link" style="padding: 8px 12px; font-size: 0.8rem;"><i class="ph ph-file-text" style="font-size: 16px;"></i> Terms of Service</a>
       </div>
     </aside>
 
-    <!-- Center Content -->
     <div class="center-content">
-      <!-- REDO/27 Event Banner -->
       <div class="redo-banner">
         <div class="redo-banner-left">
           <span class="redo-badge">REDO/27</span>
@@ -1095,10 +323,7 @@
             <div class="redo-banner-desc">100% online // zero seats to book // everything gets redone.</div>
           </div>
         </div>
-        <a href="redo.html" class="btn-redo-banner">
-          View Event
-          <i class="ph-bold ph-arrow-right"></i>
-        </a>
+        <a href="redo.html" class="btn-redo-banner">View Event <i class="ph-bold ph-arrow-right"></i></a>
       </div>
 
       <section class="surface-card">
@@ -1108,149 +333,193 @@
 
       <div class="layout-switcher-bar">
         <div style="font-weight: 700; font-size: 0.92rem; color: #ffffff; display: flex; align-items: center; gap: 8px;">
-          <i class="ph-fill ph-squares-four" style="font-size: 18px;"></i>
-          Workspace View Mode
+          <i class="ph-fill ph-squares-four" style="font-size: 18px;"></i> Workspace View Mode
         </div>
         <div class="layout-switcher-btns">
-          <button type="button" class="btn-view active" id="btnViewGrid" onclick="setWorkspaceView('grid')">
-            <i class="ph ph-squares-four" style="font-size: 16px;"></i> Grid
-          </button>
-          <button type="button" class="btn-view" id="btnViewRectangle" onclick="setWorkspaceView('rectangle')">
-            <i class="ph ph-rows" style="font-size: 16px;"></i> Rectangle
-          </button>
+          <button type="button" class="btn-view active" id="btnViewGrid" onclick="setWorkspaceView('grid')"><i class="ph ph-squares-four" style="font-size: 16px;"></i> Grid</button>
+          <button type="button" class="btn-view" id="btnViewRectangle" onclick="setWorkspaceView('rectangle')"><i class="ph ph-rows" style="font-size: 16px;"></i> Rectangle</button>
         </div>
       </div>
 
-      <div class="cards-container view-grid" id="cardsContainer">
-        <!-- Dynamically populated -->
-      </div>
+      <div class="cards-container view-grid" id="cardsContainer"></div>
     </div>
   </main>
 
-  <!-- ANNOUNCEMENTS MASTER-DETAIL MODAL -->
   <div class="modal-overlay" id="announcementsModal" onclick="closeModalOnOverlay(event, 'announcementsModal')">
-    <div class="modal-window announcements-modal-window">
+    <div class="modal-window">
       <div class="modal-header">
-        <div class="modal-title">
-          <i class="ph-fill ph-megaphone"></i>
-          Announcements Hub
-        </div>
-        <button type="button" class="btn-close-modal" onclick="closeModal('announcementsModal')">
-          <i class="ph-bold ph-x" style="font-size: 16px;"></i>
-        </button>
+        <div class="modal-title"><i class="ph-fill ph-megaphone"></i> Announcements Hub</div>
+        <button type="button" class="btn-close-modal" onclick="closeModal('announcementsModal')"><i class="ph-bold ph-x" style="font-size: 16px;"></i></button>
       </div>
-
       <div class="announcements-workspace">
         <div class="announcements-sidebar">
           <div class="announcements-sidebar-top">
-            <div class="sidebar-actions-row">
-              <span style="font-size: 0.8rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px;">FEED</span>
-              <button type="button" class="btn-reload-icon" onclick="manualReloadAnnouncements()" title="Reload Announcements List">
-                <i class="ph-bold ph-arrow-clockwise" style="font-size: 15px;"></i>
-              </button>
-            </div>
-            <input type="text" id="annSearchInput" class="form-input" style="padding: 8px 12px; font-size: 0.82rem;" placeholder="Search announcements..." oninput="filterAnnouncements()" />
+            <input type="text" id="annSearchInput" class="form-input" style="padding: 8px 12px; font-size: 0.82rem;" placeholder="Search announcements..." oninput="renderAnnouncements()" />
           </div>
-
-          <div class="announcements-list-scroll" id="announcementsMasterList">
-            <!-- Dynamically populated -->
-          </div>
+          <div class="announcements-list-scroll" id="announcementsMasterList"></div>
         </div>
-
-        <div class="announcement-main-view" id="announcementDetailView">
-          <!-- Dynamically populated -->
-        </div>
+        <div class="announcement-main-view" id="announcementDetailView"></div>
       </div>
     </div>
   </div>
 
-  <!-- OP Control Panel Modal -->
   <div class="modal-overlay" id="opModal" onclick="closeModalOnOverlay(event, 'opModal')">
-    <div class="modal-window" id="opModalWindow">
+    <div class="modal-window" style="max-width: 540px; height: auto;">
       <div class="modal-header">
-        <div class="modal-title" id="opModalHeaderTitle">
-          <i class="ph-fill ph-shield-star"></i>
-          OP Command Hub
-        </div>
-        <button type="button" class="btn-close-modal" onclick="closeModal('opModal')">
-          <i class="ph-bold ph-x" style="font-size: 16px;"></i>
-        </button>
+        <div class="modal-title"><i class="ph-fill ph-key"></i> OP Command Hub</div>
+        <button type="button" class="btn-close-modal" onclick="closeModal('opModal')"><i class="ph-bold ph-x" style="font-size: 16px;"></i></button>
       </div>
-
-      <div class="modal-body" id="opModalContent" style="padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;">
-        <!-- Rendered via JS -->
+      <div style="padding: 24px; color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">
+        Bridge endpoint: <code style="color:#fff;">https://nothingorno-bridge.onrender.com</code><br>
+        Cached announcements and projects load instantly even while Render is spinning up.
       </div>
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-bar">
-    <a href="index.html" class="mobile-nav-item active">
-      <i class="ph-fill ph-house"></i>
-      Hub
-    </a>
-    <a href="friends.html" class="mobile-nav-item">
-      <i class="ph ph-users-three"></i>
-      Partners
-    </a>
-    <a href="austintechnt.html" class="mobile-nav-item">
-      <i class="ph ph-youtube-logo"></i>
-      AustinTechNT
-    </a>
+    <a href="index.html" class="mobile-nav-item active"><i class="ph-fill ph-house"></i> Hub</a>
+    <a href="friends.html" class="mobile-nav-item"><i class="ph ph-users-three"></i> Partners</a>
+    <a href="austintechnt.html" class="mobile-nav-item"><i class="ph-fill ph-youtube-logo"></i> AustinTechNT</a>
   </nav>
 
   <footer class="site-footer">
     <div>NothingOrNo • Independent Asset Showcase</div>
-    <a href="https://discord.gg/FNsQymaUWv" target="_blank" rel="noopener" class="btn-discord">
-      <i class="ph-fill ph-chat-circle-dots" style="font-size: 16px;"></i> Join Discord Community
-    </a>
+    <a href="https://discord.gg/FNsQymaUWv" target="_blank" rel="noopener" class="btn-discord"><i class="ph-fill ph-chat-circle-dots" style="font-size: 16px;"></i> Join Discord Community</a>
   </footer>
 
   <script>
     (() => {
       const RENDER_BRIDGE_URL = "https://nothingorno-bridge.onrender.com";
+      const CACHE_KEY_ANN = "nothingorno_ann_cache_v2";
+      const CACHE_KEY_PRODS = "nothingorno_prods_cache_v2";
 
-      const TIDB_API = {
-        auth: `${RENDER_BRIDGE_URL}/api/op_accounts`,
-        announcements: `${RENDER_BRIDGE_URL}/api/announcements`,
-        products: `${RENDER_BRIDGE_URL}/api/custom_products`,
-        ipBans: `${RENDER_BRIDGE_URL}/api/ip_bans`
-      };
-
-      let cachedAnnouncements = [];
-      let selectedAnnouncementId = null;
-
-      const fallbackAnnouncements = [
-        {
-          id: 3,
-          title: "REDO/27 — Site Rebuild Event",
-          description: "On January 1, 2027 (00:00 CET), NothingOrNo Hub gets a complete ground-up rebuild. It's 100% online—no seats to book—just a fresh launch.",
-          icon_name: "rocket-launch",
-          author: "NothingOrNo",
-          quick_id: "OP-202701",
-          action_link: "redo.html"
-        },
-        {
-          id: 1,
-          title: "NothingOrNo Partners Hub",
-          description: "Browse featured and listed partners in friends.html or visit the AustinTechNT creator page.",
-          icon_name: "users-three",
-          author: "NothingOrNo",
-          quick_id: "OP-849201",
-          action_link: "friends.html"
-        },
-        {
-          id: 2,
-          title: "MatriX Pipeline Released",
-          description: "MatriX filters unhandled NaN values, control characters, and malformed client packets.",
-          icon_name: "code",
-          author: "Deniz_8bruhxd",
-          quick_id: "OP-394012",
-          action_link: "matrix.html"
-        }
+      const defaultProjects = [
+        { name: "SubstrateFX Engine", href: "substratefx.html", icon: "ph-sliders", desc: "Visual effects and rendering engine framework." },
+        { name: "rawf3", href: "rawf3.html", icon: "ph-gauge", desc: "Minecraft F3-style debug & telemetry overlay for Windows (rawf3.exe)." },
+        { name: "MatriX", href: "matrix.html", icon: "ph-brackets-curly", desc: "Data laundering & sanitization framework in Luau." },
+        { name: "NanoManager", href: "nanomanager.html", icon: "ph-terminal-window", desc: "Native system monitor and task utility." },
+        { name: "ZeroModel Studio", href: "zeromodel.html", icon: "ph-cube", desc: "3D modeling and asset pipeline." }
       ];
 
-      // Keep the rest of your existing script logic right below here
+      const fallbackAnnouncements = [
+        { id: 3, title: "REDO/27 — Site Rebuild Event", description: "On January 1, 2027 (00:00 CET), NothingOrNo Hub gets a complete ground-up rebuild.", author: "NothingOrNo", quick_id: "OP-202701" },
+        { id: 1, title: "NothingOrNo Partners Hub", description: "Browse featured and listed partners in friends.html or AustinTechNT.", author: "NothingOrNo", quick_id: "OP-849201" },
+        { id: 2, title: "MatriX Pipeline Released", description: "Filters NaN values, control characters, and malformed payloads.", author: "Deniz_8bruhxd", quick_id: "OP-394012" }
+      ];
+
+      let announcements = JSON.parse(localStorage.getItem(CACHE_KEY_ANN) || "null") || fallbackAnnouncements;
+      let projects = JSON.parse(localStorage.getItem(CACHE_KEY_PRODS) || "null") || defaultProjects;
+      let selectedAnnouncementId = announcements[0]?.id ?? null;
+
+      function hideOverlay() {
+        const el = document.getElementById("loadingOverlay");
+        if (el) el.classList.add("hidden");
+      }
+
+      function renderProjects() {
+        const sidebar = document.getElementById("sidebarProductsList");
+        const container = document.getElementById("cardsContainer");
+        sidebar.innerHTML = projects.map(p =>
+          `<a href="${p.href}" class="sidebar-link"><i class="ph ${p.icon}" style="font-size:18px;"></i> ${p.name}</a>`
+        ).join("");
+        container.innerHTML = projects.map(p => `
+          <article class="split-card">
+            <div class="split-card-top"><i class="ph-fill ${p.icon} split-card-icon"></i></div>
+            <div class="split-card-bottom">
+              <div class="split-card-title">${p.name}</div>
+              <p class="split-card-desc">${p.desc}</p>
+              <a href="${p.href}" class="btn-go">Open <i class="ph-bold ph-arrow-right"></i></a>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderAnnouncements() {
+        const q = (document.getElementById("annSearchInput")?.value || "").toLowerCase();
+        const list = announcements.filter(a =>
+          (a.title || "").toLowerCase().includes(q) || (a.description || "").toLowerCase().includes(q)
+        );
+        const master = document.getElementById("announcementsMasterList");
+        const detail = document.getElementById("announcementDetailView");
+
+        master.innerHTML = list.map(a => `
+          <div class="announcement-list-item ${a.id === selectedAnnouncementId ? "selected" : ""}" onclick="selectAnnouncement(${a.id})">
+            <div>
+              <div style="font-weight:700;color:#fff;font-size:0.88rem;">${a.title}</div>
+              <div style="font-size:0.74rem;color:#94a3b8;">${a.author || "NothingOrNo"}</div>
+            </div>
+          </div>
+        `).join("") || `<div style="padding:20px;color:#64748b;">No announcements.</div>`;
+
+        const active = list.find(a => a.id === selectedAnnouncementId) || list[0];
+        if (active) {
+          selectedAnnouncementId = active.id;
+          detail.innerHTML = `
+            <h2 style="color:#fff;font-size:1.35rem;">${active.title}</h2>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#94a3b8;">${active.author || "NothingOrNo"} • ${active.quick_id || ""}</div>
+            <p style="color:#cbd5e1;line-height:1.7;">${active.description}</p>
+          `;
+        } else {
+          detail.innerHTML = `<div style="color:#64748b;">Select an announcement.</div>`;
+        }
+      }
+
+      async function fetchWithTimeout(url, ms = 4500) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(res.statusText);
+          return await res.json();
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
+      async function hydrateFromBackend() {
+        try {
+          const [annData, prodData] = await Promise.allSettled([
+            fetchWithTimeout(`${RENDER_BRIDGE_URL}/api/announcements`),
+            fetchWithTimeout(`${RENDER_BRIDGE_URL}/api/custom_products`)
+          ]);
+          if (annData.status === "fulfilled" && Array.isArray(annData.value) && annData.value.length) {
+            announcements = annData.value;
+            localStorage.setItem(CACHE_KEY_ANN, JSON.stringify(announcements));
+            renderAnnouncements();
+          }
+          if (prodData.status === "fulfilled" && Array.isArray(prodData.value) && prodData.value.length) {
+            const mapped = prodData.value.map(p => ({
+              name: p.name || "Project",
+              href: p.href || "#",
+              icon: p.icon || "ph-cube",
+              desc: p.description || ""
+            }));
+            const hasSubstrate = mapped.some(p => (p.href || "").includes("substratefx") || /substratefx/i.test(p.name));
+            projects = hasSubstrate ? mapped : [defaultProjects[0], ...mapped];
+            localStorage.setItem(CACHE_KEY_PRODS, JSON.stringify(projects));
+            renderProjects();
+          }
+        } catch {
+          // Keep cached / fallback UI without blocking
+        }
+      }
+
+      window.setWorkspaceView = (mode) => {
+        const c = document.getElementById("cardsContainer");
+        c.className = `cards-container view-${mode}`;
+        document.getElementById("btnViewGrid").classList.toggle("active", mode === "grid");
+        document.getElementById("btnViewRectangle").classList.toggle("active", mode === "rectangle");
+      };
+      window.openModal = (id) => document.getElementById(id)?.classList.add("open");
+      window.closeModal = (id) => document.getElementById(id)?.classList.remove("open");
+      window.closeModalOnOverlay = (e, id) => { if (e.target.id === id) closeModal(id); };
+      window.selectAnnouncement = (id) => { selectedAnnouncementId = id; renderAnnouncements(); };
+
+      renderProjects();
+      renderAnnouncements();
+      setTimeout(hideOverlay, 500);
+      window.addEventListener("load", () => setTimeout(hideOverlay, 150));
+      hydrateFromBackend();
     })();
   </script>
 </body>
